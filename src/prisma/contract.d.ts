@@ -17,9 +17,9 @@ import type {
 } from '@prisma/orm-mysql/contract-types';
 
 export type StorageHash =
-  StorageHashBase<'a92212a006ac2b753fc5e91ce43079393f50fffdaa084936712fd0e88d650c11'>;
+  StorageHashBase<'0eaee099218cb1c8c65e99404769a7e5a2f1775afa0378c643144cd2b65ae9f4'>;
 export type ExecutionHash =
-  ExecutionHashBase<'88e499b56f27aaa172ef16085670b127b73ec9aa966fd9c7d1b24d1211e14413'>;
+  ExecutionHashBase<'4c1ccebafb49255896e7c2c76dc8c2c24733786823e19d50bba69576be735147'>;
 export type ProfileHash =
   ProfileHashBase<'36473b56ac1d47fe6097dab19b41f3fa8106ebdf7761f2d82c2a34450b908961'>;
 
@@ -241,17 +241,23 @@ export namespace Models {
     readonly [RelationKeys]?: 'challenges';
   };
   export type Challenge = {
+    assetName: FieldOutputTypes['unbound']['Challenge']['assetName'];
     categoryId: FieldOutputTypes['unbound']['Challenge']['categoryId'];
     createdAt: FieldOutputTypes['unbound']['Challenge']['createdAt'];
     description: FieldOutputTypes['unbound']['Challenge']['description'];
     difficulty: FieldOutputTypes['unbound']['Challenge']['difficulty'];
+    flagHash: FieldOutputTypes['unbound']['Challenge']['flagHash'];
     id: FieldOutputTypes['unbound']['Challenge']['id'];
     isActive: FieldOutputTypes['unbound']['Challenge']['isActive'];
     points: FieldOutputTypes['unbound']['Challenge']['points'];
+    slug: FieldOutputTypes['unbound']['Challenge']['slug'];
     title: FieldOutputTypes['unbound']['Challenge']['title'];
+    updatedAt: FieldOutputTypes['unbound']['Challenge']['updatedAt'];
     category: Category;
+    hints: Hint[];
+    solves: Solve[];
     submissions: Submission[];
-    readonly [RelationKeys]?: 'category' | 'submissions';
+    readonly [RelationKeys]?: 'category' | 'hints' | 'solves' | 'submissions';
   };
   export type Competition = {
     createdAt: FieldOutputTypes['unbound']['Competition']['createdAt'];
@@ -265,6 +271,25 @@ export namespace Models {
     submissions: Submission[];
     readonly [RelationKeys]?: 'scores' | 'submissions';
   };
+  export type Hint = {
+    challengeId: FieldOutputTypes['unbound']['Hint']['challengeId'];
+    id: FieldOutputTypes['unbound']['Hint']['id'];
+    position: FieldOutputTypes['unbound']['Hint']['position'];
+    text: FieldOutputTypes['unbound']['Hint']['text'];
+    challenge: Challenge;
+    unlocks: HintUnlock[];
+    readonly [RelationKeys]?: 'challenge' | 'unlocks';
+  };
+  export type HintUnlock = {
+    hintId: FieldOutputTypes['unbound']['HintUnlock']['hintId'];
+    id: FieldOutputTypes['unbound']['HintUnlock']['id'];
+    penalty: FieldOutputTypes['unbound']['HintUnlock']['penalty'];
+    unlockedAt: FieldOutputTypes['unbound']['HintUnlock']['unlockedAt'];
+    userId: FieldOutputTypes['unbound']['HintUnlock']['userId'];
+    hint: Hint;
+    user: User;
+    readonly [RelationKeys]?: 'hint' | 'user';
+  };
   export type Score = {
     competitionId: FieldOutputTypes['unbound']['Score']['competitionId'];
     id: FieldOutputTypes['unbound']['Score']['id'];
@@ -274,6 +299,16 @@ export namespace Models {
     competition: Competition;
     user: User;
     readonly [RelationKeys]?: 'competition' | 'user';
+  };
+  export type Solve = {
+    challengeId: FieldOutputTypes['unbound']['Solve']['challengeId'];
+    id: FieldOutputTypes['unbound']['Solve']['id'];
+    pointsAwarded: FieldOutputTypes['unbound']['Solve']['pointsAwarded'];
+    solvedAt: FieldOutputTypes['unbound']['Solve']['solvedAt'];
+    userId: FieldOutputTypes['unbound']['Solve']['userId'];
+    challenge: Challenge;
+    user: User;
+    readonly [RelationKeys]?: 'challenge' | 'user';
   };
   export type Submission = {
     answer: FieldOutputTypes['unbound']['Submission']['answer'];
@@ -297,9 +332,11 @@ export namespace Models {
     role: FieldOutputTypes['unbound']['User']['role'];
     updatedAt: FieldOutputTypes['unbound']['User']['updatedAt'];
     username: FieldOutputTypes['unbound']['User']['username'];
+    hintUnlocks: HintUnlock[];
     scores: Score[];
+    solves: Solve[];
     submissions: Submission[];
-    readonly [RelationKeys]?: 'scores' | 'submissions';
+    readonly [RelationKeys]?: 'hintUnlocks' | 'scores' | 'solves' | 'submissions';
   };
 }
 
@@ -307,7 +344,10 @@ export declare const models: {
   Category: Models.Category;
   Challenge: Models.Challenge;
   Competition: Models.Competition;
+  Hint: Models.Hint;
+  HintUnlock: Models.HintUnlock;
   Score: Models.Score;
+  Solve: Models.Solve;
   Submission: Models.Submission;
   User: Models.User;
 };
@@ -363,6 +403,13 @@ type ContractBase = Omit<
             };
             readonly Challenge: {
               columns: {
+                readonly assetName: {
+                  readonly dataType: 'mysql/varchar';
+                  readonly codecId: 'sql/varchar@1';
+                  readonly nullable: true;
+                  readonly typeParams: { readonly length: 191 };
+                  readonly many: false;
+                };
                 readonly categoryId: {
                   readonly dataType: 'mysql/int';
                   readonly codecId: 'mysql/int@1';
@@ -391,6 +438,13 @@ type ContractBase = Omit<
                     readonly kind: 'literal';
                     readonly value: DefaultLiteralValue<'sql/varchar@1', 'EASY'>;
                   };
+                  readonly typeParams: { readonly length: 191 };
+                  readonly many: false;
+                };
+                readonly flagHash: {
+                  readonly dataType: 'mysql/varchar';
+                  readonly codecId: 'sql/varchar@1';
+                  readonly nullable: true;
                   readonly typeParams: { readonly length: 191 };
                   readonly many: false;
                 };
@@ -424,6 +478,13 @@ type ContractBase = Omit<
                   };
                   readonly many: false;
                 };
+                readonly slug: {
+                  readonly dataType: 'mysql/varchar';
+                  readonly codecId: 'sql/varchar@1';
+                  readonly nullable: true;
+                  readonly typeParams: { readonly length: 191 };
+                  readonly many: false;
+                };
                 readonly title: {
                   readonly dataType: 'mysql/varchar';
                   readonly codecId: 'sql/varchar@1';
@@ -431,9 +492,17 @@ type ContractBase = Omit<
                   readonly typeParams: { readonly length: 191 };
                   readonly many: false;
                 };
+                readonly updatedAt: {
+                  readonly dataType: 'mysql/datetime';
+                  readonly codecId: 'mysql/datetime@1';
+                  readonly nullable: false;
+                  readonly default: { readonly kind: 'function'; readonly expression: 'now()' };
+                  readonly typeParams: { readonly precision: 3 };
+                  readonly many: false;
+                };
               };
               primaryKey: { readonly columns: readonly ['id'] };
-              uniques: readonly [];
+              uniques: readonly [{ readonly columns: readonly ['slug'] }];
               indexes: readonly [
                 {
                   readonly name: 'Challenge_categoryId_idx_15c304f2';
@@ -522,6 +591,144 @@ type ContractBase = Omit<
               indexes: readonly [];
               foreignKeys: readonly [];
             };
+            readonly Hint: {
+              columns: {
+                readonly challengeId: {
+                  readonly dataType: 'mysql/int';
+                  readonly codecId: 'mysql/int@1';
+                  readonly nullable: false;
+                  readonly many: false;
+                };
+                readonly id: {
+                  readonly dataType: 'mysql/int';
+                  readonly codecId: 'mysql/int@1';
+                  readonly nullable: false;
+                  readonly default: {
+                    readonly kind: 'function';
+                    readonly expression: 'autoincrement()';
+                  };
+                  readonly many: false;
+                };
+                readonly position: {
+                  readonly dataType: 'mysql/int';
+                  readonly codecId: 'mysql/int@1';
+                  readonly nullable: false;
+                  readonly many: false;
+                };
+                readonly text: {
+                  readonly dataType: 'mysql/text';
+                  readonly codecId: 'mysql/text@1';
+                  readonly nullable: false;
+                  readonly many: false;
+                };
+              };
+              primaryKey: { readonly columns: readonly ['id'] };
+              uniques: readonly [{ readonly columns: readonly ['challengeId', 'position'] }];
+              indexes: readonly [
+                {
+                  readonly name: 'Hint_challengeId_idx_73b8115d';
+                  readonly prefix: 'Hint_challengeId_idx';
+                  readonly columns: readonly ['challengeId'];
+                  readonly unique: false;
+                },
+              ];
+              foreignKeys: readonly [
+                {
+                  readonly source: {
+                    readonly namespaceId: 'unbound' & NamespaceId;
+                    readonly tableName: 'Hint';
+                    readonly columns: readonly ['challengeId'];
+                  };
+                  readonly target: {
+                    readonly namespaceId: 'unbound' & NamespaceId;
+                    readonly tableName: 'Challenge';
+                    readonly columns: readonly ['id'];
+                  };
+                },
+              ];
+            };
+            readonly HintUnlock: {
+              columns: {
+                readonly hintId: {
+                  readonly dataType: 'mysql/int';
+                  readonly codecId: 'mysql/int@1';
+                  readonly nullable: false;
+                  readonly many: false;
+                };
+                readonly id: {
+                  readonly dataType: 'mysql/int';
+                  readonly codecId: 'mysql/int@1';
+                  readonly nullable: false;
+                  readonly default: {
+                    readonly kind: 'function';
+                    readonly expression: 'autoincrement()';
+                  };
+                  readonly many: false;
+                };
+                readonly penalty: {
+                  readonly dataType: 'mysql/int';
+                  readonly codecId: 'mysql/int@1';
+                  readonly nullable: false;
+                  readonly many: false;
+                };
+                readonly unlockedAt: {
+                  readonly dataType: 'mysql/datetime';
+                  readonly codecId: 'mysql/datetime@1';
+                  readonly nullable: false;
+                  readonly default: { readonly kind: 'function'; readonly expression: 'now()' };
+                  readonly typeParams: { readonly precision: 3 };
+                  readonly many: false;
+                };
+                readonly userId: {
+                  readonly dataType: 'mysql/int';
+                  readonly codecId: 'mysql/int@1';
+                  readonly nullable: false;
+                  readonly many: false;
+                };
+              };
+              primaryKey: { readonly columns: readonly ['id'] };
+              uniques: readonly [{ readonly columns: readonly ['userId', 'hintId'] }];
+              indexes: readonly [
+                {
+                  readonly name: 'HintUnlock_hintId_idx_8d61de4b';
+                  readonly prefix: 'HintUnlock_hintId_idx';
+                  readonly columns: readonly ['hintId'];
+                  readonly unique: false;
+                },
+                {
+                  readonly name: 'HintUnlock_userId_idx_a489d58a';
+                  readonly prefix: 'HintUnlock_userId_idx';
+                  readonly columns: readonly ['userId'];
+                  readonly unique: false;
+                },
+              ];
+              foreignKeys: readonly [
+                {
+                  readonly source: {
+                    readonly namespaceId: 'unbound' & NamespaceId;
+                    readonly tableName: 'HintUnlock';
+                    readonly columns: readonly ['hintId'];
+                  };
+                  readonly target: {
+                    readonly namespaceId: 'unbound' & NamespaceId;
+                    readonly tableName: 'Hint';
+                    readonly columns: readonly ['id'];
+                  };
+                },
+                {
+                  readonly source: {
+                    readonly namespaceId: 'unbound' & NamespaceId;
+                    readonly tableName: 'HintUnlock';
+                    readonly columns: readonly ['userId'];
+                  };
+                  readonly target: {
+                    readonly namespaceId: 'unbound' & NamespaceId;
+                    readonly tableName: 'User';
+                    readonly columns: readonly ['id'];
+                  };
+                },
+              ];
+            };
             readonly Score: {
               columns: {
                 readonly competitionId: {
@@ -597,6 +804,88 @@ type ContractBase = Omit<
                   readonly source: {
                     readonly namespaceId: 'unbound' & NamespaceId;
                     readonly tableName: 'Score';
+                    readonly columns: readonly ['userId'];
+                  };
+                  readonly target: {
+                    readonly namespaceId: 'unbound' & NamespaceId;
+                    readonly tableName: 'User';
+                    readonly columns: readonly ['id'];
+                  };
+                },
+              ];
+            };
+            readonly Solve: {
+              columns: {
+                readonly challengeId: {
+                  readonly dataType: 'mysql/int';
+                  readonly codecId: 'mysql/int@1';
+                  readonly nullable: false;
+                  readonly many: false;
+                };
+                readonly id: {
+                  readonly dataType: 'mysql/int';
+                  readonly codecId: 'mysql/int@1';
+                  readonly nullable: false;
+                  readonly default: {
+                    readonly kind: 'function';
+                    readonly expression: 'autoincrement()';
+                  };
+                  readonly many: false;
+                };
+                readonly pointsAwarded: {
+                  readonly dataType: 'mysql/int';
+                  readonly codecId: 'mysql/int@1';
+                  readonly nullable: false;
+                  readonly many: false;
+                };
+                readonly solvedAt: {
+                  readonly dataType: 'mysql/datetime';
+                  readonly codecId: 'mysql/datetime@1';
+                  readonly nullable: false;
+                  readonly default: { readonly kind: 'function'; readonly expression: 'now()' };
+                  readonly typeParams: { readonly precision: 3 };
+                  readonly many: false;
+                };
+                readonly userId: {
+                  readonly dataType: 'mysql/int';
+                  readonly codecId: 'mysql/int@1';
+                  readonly nullable: false;
+                  readonly many: false;
+                };
+              };
+              primaryKey: { readonly columns: readonly ['id'] };
+              uniques: readonly [{ readonly columns: readonly ['userId', 'challengeId'] }];
+              indexes: readonly [
+                {
+                  readonly name: 'Solve_challengeId_idx_73b8115d';
+                  readonly prefix: 'Solve_challengeId_idx';
+                  readonly columns: readonly ['challengeId'];
+                  readonly unique: false;
+                },
+                {
+                  readonly name: 'Solve_userId_idx_a489d58a';
+                  readonly prefix: 'Solve_userId_idx';
+                  readonly columns: readonly ['userId'];
+                  readonly unique: false;
+                },
+              ];
+              foreignKeys: readonly [
+                {
+                  readonly source: {
+                    readonly namespaceId: 'unbound' & NamespaceId;
+                    readonly tableName: 'Solve';
+                    readonly columns: readonly ['challengeId'];
+                  };
+                  readonly target: {
+                    readonly namespaceId: 'unbound' & NamespaceId;
+                    readonly tableName: 'Challenge';
+                    readonly columns: readonly ['id'];
+                  };
+                },
+                {
+                  readonly source: {
+                    readonly namespaceId: 'unbound' & NamespaceId;
+                    readonly tableName: 'Solve';
                     readonly columns: readonly ['userId'];
                   };
                   readonly target: {
@@ -818,7 +1107,13 @@ type ContractBase = Omit<
       readonly namespace: 'unbound' & NamespaceId;
       readonly model: 'Competition';
     };
+    readonly Hint: { readonly namespace: 'unbound' & NamespaceId; readonly model: 'Hint' };
+    readonly HintUnlock: {
+      readonly namespace: 'unbound' & NamespaceId;
+      readonly model: 'HintUnlock';
+    };
     readonly Score: { readonly namespace: 'unbound' & NamespaceId; readonly model: 'Score' };
+    readonly Solve: { readonly namespace: 'unbound' & NamespaceId; readonly model: 'Solve' };
     readonly Submission: {
       readonly namespace: 'unbound' & NamespaceId;
       readonly model: 'Submission';
@@ -873,6 +1168,14 @@ type ContractBase = Omit<
           };
           readonly Challenge: {
             readonly fields: {
+              readonly assetName: {
+                readonly nullable: true;
+                readonly type: {
+                  readonly kind: 'scalar';
+                  readonly codecId: 'sql/varchar@1';
+                  readonly typeParams: { readonly length: 191 };
+                };
+              };
               readonly categoryId: {
                 readonly nullable: false;
                 readonly type: { readonly kind: 'scalar'; readonly codecId: 'mysql/int@1' };
@@ -897,6 +1200,14 @@ type ContractBase = Omit<
                   readonly typeParams: { readonly length: 191 };
                 };
               };
+              readonly flagHash: {
+                readonly nullable: true;
+                readonly type: {
+                  readonly kind: 'scalar';
+                  readonly codecId: 'sql/varchar@1';
+                  readonly typeParams: { readonly length: 191 };
+                };
+              };
               readonly id: {
                 readonly nullable: false;
                 readonly type: { readonly kind: 'scalar'; readonly codecId: 'mysql/int@1' };
@@ -909,12 +1220,28 @@ type ContractBase = Omit<
                 readonly nullable: false;
                 readonly type: { readonly kind: 'scalar'; readonly codecId: 'mysql/int@1' };
               };
+              readonly slug: {
+                readonly nullable: true;
+                readonly type: {
+                  readonly kind: 'scalar';
+                  readonly codecId: 'sql/varchar@1';
+                  readonly typeParams: { readonly length: 191 };
+                };
+              };
               readonly title: {
                 readonly nullable: false;
                 readonly type: {
                   readonly kind: 'scalar';
                   readonly codecId: 'sql/varchar@1';
                   readonly typeParams: { readonly length: 191 };
+                };
+              };
+              readonly updatedAt: {
+                readonly nullable: false;
+                readonly type: {
+                  readonly kind: 'scalar';
+                  readonly codecId: 'mysql/datetime@1';
+                  readonly typeParams: { readonly precision: 3 };
                 };
               };
             };
@@ -929,6 +1256,28 @@ type ContractBase = Omit<
                 readonly on: {
                   readonly localFields: readonly ['categoryId'];
                   readonly targetFields: readonly ['id'];
+                };
+              };
+              readonly hints: {
+                readonly to: {
+                  readonly namespace: 'unbound' & NamespaceId;
+                  readonly model: 'Hint';
+                };
+                readonly cardinality: '1:N';
+                readonly on: {
+                  readonly localFields: readonly ['id'];
+                  readonly targetFields: readonly ['challengeId'];
+                };
+              };
+              readonly solves: {
+                readonly to: {
+                  readonly namespace: 'unbound' & NamespaceId;
+                  readonly model: 'Solve';
+                };
+                readonly cardinality: '1:N';
+                readonly on: {
+                  readonly localFields: readonly ['id'];
+                  readonly targetFields: readonly ['challengeId'];
                 };
               };
               readonly submissions: {
@@ -947,14 +1296,18 @@ type ContractBase = Omit<
               readonly table: 'Challenge';
               readonly namespaceId: 'unbound';
               readonly fields: {
+                readonly assetName: { readonly column: 'assetName' };
                 readonly categoryId: { readonly column: 'categoryId' };
                 readonly createdAt: { readonly column: 'createdAt' };
                 readonly description: { readonly column: 'description' };
                 readonly difficulty: { readonly column: 'difficulty' };
+                readonly flagHash: { readonly column: 'flagHash' };
                 readonly id: { readonly column: 'id' };
                 readonly isActive: { readonly column: 'isActive' };
                 readonly points: { readonly column: 'points' };
+                readonly slug: { readonly column: 'slug' };
                 readonly title: { readonly column: 'title' };
+                readonly updatedAt: { readonly column: 'updatedAt' };
               };
             };
           };
@@ -1051,6 +1404,126 @@ type ContractBase = Omit<
               };
             };
           };
+          readonly Hint: {
+            readonly fields: {
+              readonly challengeId: {
+                readonly nullable: false;
+                readonly type: { readonly kind: 'scalar'; readonly codecId: 'mysql/int@1' };
+              };
+              readonly id: {
+                readonly nullable: false;
+                readonly type: { readonly kind: 'scalar'; readonly codecId: 'mysql/int@1' };
+              };
+              readonly position: {
+                readonly nullable: false;
+                readonly type: { readonly kind: 'scalar'; readonly codecId: 'mysql/int@1' };
+              };
+              readonly text: {
+                readonly nullable: false;
+                readonly type: { readonly kind: 'scalar'; readonly codecId: 'mysql/text@1' };
+              };
+            };
+            readonly relations: {
+              readonly challenge: {
+                readonly to: {
+                  readonly namespace: 'unbound' & NamespaceId;
+                  readonly model: 'Challenge';
+                };
+                readonly cardinality: 'N:1';
+                readonly nullable: false;
+                readonly on: {
+                  readonly localFields: readonly ['challengeId'];
+                  readonly targetFields: readonly ['id'];
+                };
+              };
+              readonly unlocks: {
+                readonly to: {
+                  readonly namespace: 'unbound' & NamespaceId;
+                  readonly model: 'HintUnlock';
+                };
+                readonly cardinality: '1:N';
+                readonly on: {
+                  readonly localFields: readonly ['id'];
+                  readonly targetFields: readonly ['hintId'];
+                };
+              };
+            };
+            readonly storage: {
+              readonly table: 'Hint';
+              readonly namespaceId: 'unbound';
+              readonly fields: {
+                readonly challengeId: { readonly column: 'challengeId' };
+                readonly id: { readonly column: 'id' };
+                readonly position: { readonly column: 'position' };
+                readonly text: { readonly column: 'text' };
+              };
+            };
+          };
+          readonly HintUnlock: {
+            readonly fields: {
+              readonly hintId: {
+                readonly nullable: false;
+                readonly type: { readonly kind: 'scalar'; readonly codecId: 'mysql/int@1' };
+              };
+              readonly id: {
+                readonly nullable: false;
+                readonly type: { readonly kind: 'scalar'; readonly codecId: 'mysql/int@1' };
+              };
+              readonly penalty: {
+                readonly nullable: false;
+                readonly type: { readonly kind: 'scalar'; readonly codecId: 'mysql/int@1' };
+              };
+              readonly unlockedAt: {
+                readonly nullable: false;
+                readonly type: {
+                  readonly kind: 'scalar';
+                  readonly codecId: 'mysql/datetime@1';
+                  readonly typeParams: { readonly precision: 3 };
+                };
+              };
+              readonly userId: {
+                readonly nullable: false;
+                readonly type: { readonly kind: 'scalar'; readonly codecId: 'mysql/int@1' };
+              };
+            };
+            readonly relations: {
+              readonly hint: {
+                readonly to: {
+                  readonly namespace: 'unbound' & NamespaceId;
+                  readonly model: 'Hint';
+                };
+                readonly cardinality: 'N:1';
+                readonly nullable: false;
+                readonly on: {
+                  readonly localFields: readonly ['hintId'];
+                  readonly targetFields: readonly ['id'];
+                };
+              };
+              readonly user: {
+                readonly to: {
+                  readonly namespace: 'unbound' & NamespaceId;
+                  readonly model: 'User';
+                };
+                readonly cardinality: 'N:1';
+                readonly nullable: false;
+                readonly on: {
+                  readonly localFields: readonly ['userId'];
+                  readonly targetFields: readonly ['id'];
+                };
+              };
+            };
+            readonly storage: {
+              readonly table: 'HintUnlock';
+              readonly namespaceId: 'unbound';
+              readonly fields: {
+                readonly hintId: { readonly column: 'hintId' };
+                readonly id: { readonly column: 'id' };
+                readonly penalty: { readonly column: 'penalty' };
+                readonly unlockedAt: { readonly column: 'unlockedAt' };
+                readonly userId: { readonly column: 'userId' };
+              };
+            };
+          };
           readonly Score: {
             readonly fields: {
               readonly competitionId: {
@@ -1112,6 +1585,71 @@ type ContractBase = Omit<
                 readonly id: { readonly column: 'id' };
                 readonly points: { readonly column: 'points' };
                 readonly updatedAt: { readonly column: 'updatedAt' };
+                readonly userId: { readonly column: 'userId' };
+              };
+            };
+          };
+          readonly Solve: {
+            readonly fields: {
+              readonly challengeId: {
+                readonly nullable: false;
+                readonly type: { readonly kind: 'scalar'; readonly codecId: 'mysql/int@1' };
+              };
+              readonly id: {
+                readonly nullable: false;
+                readonly type: { readonly kind: 'scalar'; readonly codecId: 'mysql/int@1' };
+              };
+              readonly pointsAwarded: {
+                readonly nullable: false;
+                readonly type: { readonly kind: 'scalar'; readonly codecId: 'mysql/int@1' };
+              };
+              readonly solvedAt: {
+                readonly nullable: false;
+                readonly type: {
+                  readonly kind: 'scalar';
+                  readonly codecId: 'mysql/datetime@1';
+                  readonly typeParams: { readonly precision: 3 };
+                };
+              };
+              readonly userId: {
+                readonly nullable: false;
+                readonly type: { readonly kind: 'scalar'; readonly codecId: 'mysql/int@1' };
+              };
+            };
+            readonly relations: {
+              readonly challenge: {
+                readonly to: {
+                  readonly namespace: 'unbound' & NamespaceId;
+                  readonly model: 'Challenge';
+                };
+                readonly cardinality: 'N:1';
+                readonly nullable: false;
+                readonly on: {
+                  readonly localFields: readonly ['challengeId'];
+                  readonly targetFields: readonly ['id'];
+                };
+              };
+              readonly user: {
+                readonly to: {
+                  readonly namespace: 'unbound' & NamespaceId;
+                  readonly model: 'User';
+                };
+                readonly cardinality: 'N:1';
+                readonly nullable: false;
+                readonly on: {
+                  readonly localFields: readonly ['userId'];
+                  readonly targetFields: readonly ['id'];
+                };
+              };
+            };
+            readonly storage: {
+              readonly table: 'Solve';
+              readonly namespaceId: 'unbound';
+              readonly fields: {
+                readonly challengeId: { readonly column: 'challengeId' };
+                readonly id: { readonly column: 'id' };
+                readonly pointsAwarded: { readonly column: 'pointsAwarded' };
+                readonly solvedAt: { readonly column: 'solvedAt' };
                 readonly userId: { readonly column: 'userId' };
               };
             };
@@ -1267,10 +1805,32 @@ type ContractBase = Omit<
               };
             };
             readonly relations: {
+              readonly hintUnlocks: {
+                readonly to: {
+                  readonly namespace: 'unbound' & NamespaceId;
+                  readonly model: 'HintUnlock';
+                };
+                readonly cardinality: '1:N';
+                readonly on: {
+                  readonly localFields: readonly ['id'];
+                  readonly targetFields: readonly ['userId'];
+                };
+              };
               readonly scores: {
                 readonly to: {
                   readonly namespace: 'unbound' & NamespaceId;
                   readonly model: 'Score';
+                };
+                readonly cardinality: '1:N';
+                readonly on: {
+                  readonly localFields: readonly ['id'];
+                  readonly targetFields: readonly ['userId'];
+                };
+              };
+              readonly solves: {
+                readonly to: {
+                  readonly namespace: 'unbound' & NamespaceId;
+                  readonly model: 'Solve';
                 };
                 readonly cardinality: '1:N';
                 readonly on: {
@@ -1332,8 +1892,24 @@ type ContractBase = Omit<
         {
           readonly onCreate: { readonly id: 'timestampNow'; readonly kind: 'generator' };
           readonly ref: {
+            readonly entry: 'Challenge';
+            readonly field: 'updatedAt';
+            readonly namespace: 'unbound';
+          };
+        },
+        {
+          readonly onCreate: { readonly id: 'timestampNow'; readonly kind: 'generator' };
+          readonly ref: {
             readonly entry: 'Competition';
             readonly field: 'createdAt';
+            readonly namespace: 'unbound';
+          };
+        },
+        {
+          readonly onCreate: { readonly id: 'timestampNow'; readonly kind: 'generator' };
+          readonly ref: {
+            readonly entry: 'HintUnlock';
+            readonly field: 'unlockedAt';
             readonly namespace: 'unbound';
           };
         },
@@ -1343,6 +1919,14 @@ type ContractBase = Omit<
           readonly ref: {
             readonly entry: 'Score';
             readonly field: 'updatedAt';
+            readonly namespace: 'unbound';
+          };
+        },
+        {
+          readonly onCreate: { readonly id: 'timestampNow'; readonly kind: 'generator' };
+          readonly ref: {
+            readonly entry: 'Solve';
+            readonly field: 'solvedAt';
             readonly namespace: 'unbound';
           };
         },

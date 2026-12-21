@@ -16,8 +16,20 @@
       "model": "Competition",
       "namespace": "unbound"
     },
+    "Hint": {
+      "model": "Hint",
+      "namespace": "unbound"
+    },
+    "HintUnlock": {
+      "model": "HintUnlock",
+      "namespace": "unbound"
+    },
     "Score": {
       "model": "Score",
+      "namespace": "unbound"
+    },
+    "Solve": {
+      "model": "Solve",
       "namespace": "unbound"
     },
     "Submission": {
@@ -95,6 +107,16 @@
           },
           "Challenge": {
             "fields": {
+              "assetName": {
+                "nullable": true,
+                "type": {
+                  "codecId": "sql/varchar@1",
+                  "kind": "scalar",
+                  "typeParams": {
+                    "length": 191
+                  }
+                }
+              },
               "categoryId": {
                 "nullable": false,
                 "type": {
@@ -129,6 +151,16 @@
                   }
                 }
               },
+              "flagHash": {
+                "nullable": true,
+                "type": {
+                  "codecId": "sql/varchar@1",
+                  "kind": "scalar",
+                  "typeParams": {
+                    "length": 191
+                  }
+                }
+              },
               "id": {
                 "nullable": false,
                 "type": {
@@ -150,6 +182,16 @@
                   "kind": "scalar"
                 }
               },
+              "slug": {
+                "nullable": true,
+                "type": {
+                  "codecId": "sql/varchar@1",
+                  "kind": "scalar",
+                  "typeParams": {
+                    "length": 191
+                  }
+                }
+              },
               "title": {
                 "nullable": false,
                 "type": {
@@ -157,6 +199,16 @@
                   "kind": "scalar",
                   "typeParams": {
                     "length": 191
+                  }
+                }
+              },
+              "updatedAt": {
+                "nullable": false,
+                "type": {
+                  "codecId": "mysql/datetime@1",
+                  "kind": "scalar",
+                  "typeParams": {
+                    "precision": 3
                   }
                 }
               }
@@ -178,6 +230,36 @@
                   "namespace": "unbound"
                 }
               },
+              "hints": {
+                "cardinality": "1:N",
+                "on": {
+                  "localFields": [
+                    "id"
+                  ],
+                  "targetFields": [
+                    "challengeId"
+                  ]
+                },
+                "to": {
+                  "model": "Hint",
+                  "namespace": "unbound"
+                }
+              },
+              "solves": {
+                "cardinality": "1:N",
+                "on": {
+                  "localFields": [
+                    "id"
+                  ],
+                  "targetFields": [
+                    "challengeId"
+                  ]
+                },
+                "to": {
+                  "model": "Solve",
+                  "namespace": "unbound"
+                }
+              },
               "submissions": {
                 "cardinality": "1:N",
                 "on": {
@@ -196,6 +278,9 @@
             },
             "storage": {
               "fields": {
+                "assetName": {
+                  "column": "assetName"
+                },
                 "categoryId": {
                   "column": "categoryId"
                 },
@@ -208,6 +293,9 @@
                 "difficulty": {
                   "column": "difficulty"
                 },
+                "flagHash": {
+                  "column": "flagHash"
+                },
                 "id": {
                   "column": "id"
                 },
@@ -217,8 +305,14 @@
                 "points": {
                   "column": "points"
                 },
+                "slug": {
+                  "column": "slug"
+                },
                 "title": {
                   "column": "title"
+                },
+                "updatedAt": {
+                  "column": "updatedAt"
                 }
               },
               "namespaceId": "unbound",
@@ -355,6 +449,186 @@
               "table": "Competition"
             }
           },
+          "Hint": {
+            "fields": {
+              "challengeId": {
+                "nullable": false,
+                "type": {
+                  "codecId": "mysql/int@1",
+                  "kind": "scalar"
+                }
+              },
+              "id": {
+                "nullable": false,
+                "type": {
+                  "codecId": "mysql/int@1",
+                  "kind": "scalar"
+                }
+              },
+              "position": {
+                "nullable": false,
+                "type": {
+                  "codecId": "mysql/int@1",
+                  "kind": "scalar"
+                }
+              },
+              "text": {
+                "nullable": false,
+                "type": {
+                  "codecId": "mysql/text@1",
+                  "kind": "scalar"
+                }
+              }
+            },
+            "relations": {
+              "challenge": {
+                "cardinality": "N:1",
+                "nullable": false,
+                "on": {
+                  "localFields": [
+                    "challengeId"
+                  ],
+                  "targetFields": [
+                    "id"
+                  ]
+                },
+                "to": {
+                  "model": "Challenge",
+                  "namespace": "unbound"
+                }
+              },
+              "unlocks": {
+                "cardinality": "1:N",
+                "on": {
+                  "localFields": [
+                    "id"
+                  ],
+                  "targetFields": [
+                    "hintId"
+                  ]
+                },
+                "to": {
+                  "model": "HintUnlock",
+                  "namespace": "unbound"
+                }
+              }
+            },
+            "storage": {
+              "fields": {
+                "challengeId": {
+                  "column": "challengeId"
+                },
+                "id": {
+                  "column": "id"
+                },
+                "position": {
+                  "column": "position"
+                },
+                "text": {
+                  "column": "text"
+                }
+              },
+              "namespaceId": "unbound",
+              "table": "Hint"
+            }
+          },
+          "HintUnlock": {
+            "fields": {
+              "hintId": {
+                "nullable": false,
+                "type": {
+                  "codecId": "mysql/int@1",
+                  "kind": "scalar"
+                }
+              },
+              "id": {
+                "nullable": false,
+                "type": {
+                  "codecId": "mysql/int@1",
+                  "kind": "scalar"
+                }
+              },
+              "penalty": {
+                "nullable": false,
+                "type": {
+                  "codecId": "mysql/int@1",
+                  "kind": "scalar"
+                }
+              },
+              "unlockedAt": {
+                "nullable": false,
+                "type": {
+                  "codecId": "mysql/datetime@1",
+                  "kind": "scalar",
+                  "typeParams": {
+                    "precision": 3
+                  }
+                }
+              },
+              "userId": {
+                "nullable": false,
+                "type": {
+                  "codecId": "mysql/int@1",
+                  "kind": "scalar"
+                }
+              }
+            },
+            "relations": {
+              "hint": {
+                "cardinality": "N:1",
+                "nullable": false,
+                "on": {
+                  "localFields": [
+                    "hintId"
+                  ],
+                  "targetFields": [
+                    "id"
+                  ]
+                },
+                "to": {
+                  "model": "Hint",
+                  "namespace": "unbound"
+                }
+              },
+              "user": {
+                "cardinality": "N:1",
+                "nullable": false,
+                "on": {
+                  "localFields": [
+                    "userId"
+                  ],
+                  "targetFields": [
+                    "id"
+                  ]
+                },
+                "to": {
+                  "model": "User",
+                  "namespace": "unbound"
+                }
+              }
+            },
+            "storage": {
+              "fields": {
+                "hintId": {
+                  "column": "hintId"
+                },
+                "id": {
+                  "column": "id"
+                },
+                "penalty": {
+                  "column": "penalty"
+                },
+                "unlockedAt": {
+                  "column": "unlockedAt"
+                },
+                "userId": {
+                  "column": "userId"
+                }
+              },
+              "namespaceId": "unbound",
+              "table": "HintUnlock"
+            }
+          },
           "Score": {
             "fields": {
               "competitionId": {
@@ -450,6 +724,103 @@
               },
               "namespaceId": "unbound",
               "table": "Score"
+            }
+          },
+          "Solve": {
+            "fields": {
+              "challengeId": {
+                "nullable": false,
+                "type": {
+                  "codecId": "mysql/int@1",
+                  "kind": "scalar"
+                }
+              },
+              "id": {
+                "nullable": false,
+                "type": {
+                  "codecId": "mysql/int@1",
+                  "kind": "scalar"
+                }
+              },
+              "pointsAwarded": {
+                "nullable": false,
+                "type": {
+                  "codecId": "mysql/int@1",
+                  "kind": "scalar"
+                }
+              },
+              "solvedAt": {
+                "nullable": false,
+                "type": {
+                  "codecId": "mysql/datetime@1",
+                  "kind": "scalar",
+                  "typeParams": {
+                    "precision": 3
+                  }
+                }
+              },
+              "userId": {
+                "nullable": false,
+                "type": {
+                  "codecId": "mysql/int@1",
+                  "kind": "scalar"
+                }
+              }
+            },
+            "relations": {
+              "challenge": {
+                "cardinality": "N:1",
+                "nullable": false,
+                "on": {
+                  "localFields": [
+                    "challengeId"
+                  ],
+                  "targetFields": [
+                    "id"
+                  ]
+                },
+                "to": {
+                  "model": "Challenge",
+                  "namespace": "unbound"
+                }
+              },
+              "user": {
+                "cardinality": "N:1",
+                "nullable": false,
+                "on": {
+                  "localFields": [
+                    "userId"
+                  ],
+                  "targetFields": [
+                    "id"
+                  ]
+                },
+                "to": {
+                  "model": "User",
+                  "namespace": "unbound"
+                }
+              }
+            },
+            "storage": {
+              "fields": {
+                "challengeId": {
+                  "column": "challengeId"
+                },
+                "id": {
+                  "column": "id"
+                },
+                "pointsAwarded": {
+                  "column": "pointsAwarded"
+                },
+                "solvedAt": {
+                  "column": "solvedAt"
+                },
+                "userId": {
+                  "column": "userId"
+                }
+              },
+              "namespaceId": "unbound",
+              "table": "Solve"
             }
           },
           "Submission": {
@@ -666,6 +1037,21 @@
               }
             },
             "relations": {
+              "hintUnlocks": {
+                "cardinality": "1:N",
+                "on": {
+                  "localFields": [
+                    "id"
+                  ],
+                  "targetFields": [
+                    "userId"
+                  ]
+                },
+                "to": {
+                  "model": "HintUnlock",
+                  "namespace": "unbound"
+                }
+              },
               "scores": {
                 "cardinality": "1:N",
                 "on": {
@@ -678,6 +1064,21 @@
                 },
                 "to": {
                   "model": "Score",
+                  "namespace": "unbound"
+                }
+              },
+              "solves": {
+                "cardinality": "1:N",
+                "on": {
+                  "localFields": [
+                    "id"
+                  ],
+                  "targetFields": [
+                    "userId"
+                  ]
+                },
+                "to": {
+                  "model": "Solve",
                   "namespace": "unbound"
                 }
               },
@@ -779,6 +1180,14 @@
             },
             "Challenge": {
               "columns": {
+                "assetName": {
+                  "codecId": "sql/varchar@1",
+                  "dataType": "mysql/varchar",
+                  "nullable": true,
+                  "typeParams": {
+                    "length": 191
+                  }
+                },
                 "categoryId": {
                   "codecId": "mysql/int@1",
                   "dataType": "mysql/int",
@@ -813,6 +1222,14 @@
                     "length": 191
                   }
                 },
+                "flagHash": {
+                  "codecId": "sql/varchar@1",
+                  "dataType": "mysql/varchar",
+                  "nullable": true,
+                  "typeParams": {
+                    "length": 191
+                  }
+                },
                 "id": {
                   "codecId": "mysql/int@1",
                   "dataType": "mysql/int",
@@ -840,12 +1257,32 @@
                   },
                   "nullable": false
                 },
+                "slug": {
+                  "codecId": "sql/varchar@1",
+                  "dataType": "mysql/varchar",
+                  "nullable": true,
+                  "typeParams": {
+                    "length": 191
+                  }
+                },
                 "title": {
                   "codecId": "sql/varchar@1",
                   "dataType": "mysql/varchar",
                   "nullable": false,
                   "typeParams": {
                     "length": 191
+                  }
+                },
+                "updatedAt": {
+                  "codecId": "mysql/datetime@1",
+                  "dataType": "mysql/datetime",
+                  "default": {
+                    "expression": "now()",
+                    "kind": "function"
+                  },
+                  "nullable": false,
+                  "typeParams": {
+                    "precision": 3
                   }
                 }
               },
@@ -885,7 +1322,13 @@
                   "id"
                 ]
               },
-              "uniques": []
+              "uniques": [
+                {
+                  "columns": [
+                    "slug"
+                  ]
+                }
+              ]
             },
             "Competition": {
               "columns": {
@@ -963,6 +1406,189 @@
                 ]
               },
               "uniques": []
+            },
+            "Hint": {
+              "columns": {
+                "challengeId": {
+                  "codecId": "mysql/int@1",
+                  "dataType": "mysql/int",
+                  "nullable": false
+                },
+                "id": {
+                  "codecId": "mysql/int@1",
+                  "dataType": "mysql/int",
+                  "default": {
+                    "expression": "autoincrement()",
+                    "kind": "function"
+                  },
+                  "nullable": false
+                },
+                "position": {
+                  "codecId": "mysql/int@1",
+                  "dataType": "mysql/int",
+                  "nullable": false
+                },
+                "text": {
+                  "codecId": "mysql/text@1",
+                  "dataType": "mysql/text",
+                  "nullable": false
+                }
+              },
+              "foreignKeys": [
+                {
+                  "index": {
+                    "name": "Hint_challengeId_idx_73b8115d"
+                  },
+                  "source": {
+                    "columns": [
+                      "challengeId"
+                    ],
+                    "namespaceId": "unbound",
+                    "tableName": "Hint"
+                  },
+                  "target": {
+                    "columns": [
+                      "id"
+                    ],
+                    "namespaceId": "unbound",
+                    "tableName": "Challenge"
+                  }
+                }
+              ],
+              "indexes": [
+                {
+                  "columns": [
+                    "challengeId"
+                  ],
+                  "name": "Hint_challengeId_idx_73b8115d",
+                  "prefix": "Hint_challengeId_idx",
+                  "unique": false
+                }
+              ],
+              "primaryKey": {
+                "columns": [
+                  "id"
+                ]
+              },
+              "uniques": [
+                {
+                  "columns": [
+                    "challengeId",
+                    "position"
+                  ]
+                }
+              ]
+            },
+            "HintUnlock": {
+              "columns": {
+                "hintId": {
+                  "codecId": "mysql/int@1",
+                  "dataType": "mysql/int",
+                  "nullable": false
+                },
+                "id": {
+                  "codecId": "mysql/int@1",
+                  "dataType": "mysql/int",
+                  "default": {
+                    "expression": "autoincrement()",
+                    "kind": "function"
+                  },
+                  "nullable": false
+                },
+                "penalty": {
+                  "codecId": "mysql/int@1",
+                  "dataType": "mysql/int",
+                  "nullable": false
+                },
+                "unlockedAt": {
+                  "codecId": "mysql/datetime@1",
+                  "dataType": "mysql/datetime",
+                  "default": {
+                    "expression": "now()",
+                    "kind": "function"
+                  },
+                  "nullable": false,
+                  "typeParams": {
+                    "precision": 3
+                  }
+                },
+                "userId": {
+                  "codecId": "mysql/int@1",
+                  "dataType": "mysql/int",
+                  "nullable": false
+                }
+              },
+              "foreignKeys": [
+                {
+                  "index": {
+                    "name": "HintUnlock_hintId_idx_8d61de4b"
+                  },
+                  "source": {
+                    "columns": [
+                      "hintId"
+                    ],
+                    "namespaceId": "unbound",
+                    "tableName": "HintUnlock"
+                  },
+                  "target": {
+                    "columns": [
+                      "id"
+                    ],
+                    "namespaceId": "unbound",
+                    "tableName": "Hint"
+                  }
+                },
+                {
+                  "index": {
+                    "name": "HintUnlock_userId_idx_a489d58a"
+                  },
+                  "source": {
+                    "columns": [
+                      "userId"
+                    ],
+                    "namespaceId": "unbound",
+                    "tableName": "HintUnlock"
+                  },
+                  "target": {
+                    "columns": [
+                      "id"
+                    ],
+                    "namespaceId": "unbound",
+                    "tableName": "User"
+                  }
+                }
+              ],
+              "indexes": [
+                {
+                  "columns": [
+                    "hintId"
+                  ],
+                  "name": "HintUnlock_hintId_idx_8d61de4b",
+                  "prefix": "HintUnlock_hintId_idx",
+                  "unique": false
+                },
+                {
+                  "columns": [
+                    "userId"
+                  ],
+                  "name": "HintUnlock_userId_idx_a489d58a",
+                  "prefix": "HintUnlock_userId_idx",
+                  "unique": false
+                }
+              ],
+              "primaryKey": {
+                "columns": [
+                  "id"
+                ]
+              },
+              "uniques": [
+                {
+                  "columns": [
+                    "userId",
+                    "hintId"
+                  ]
+                }
+              ]
             },
             "Score": {
               "columns": {
@@ -1071,6 +1697,117 @@
                   "columns": [
                     "userId",
                     "competitionId"
+                  ]
+                }
+              ]
+            },
+            "Solve": {
+              "columns": {
+                "challengeId": {
+                  "codecId": "mysql/int@1",
+                  "dataType": "mysql/int",
+                  "nullable": false
+                },
+                "id": {
+                  "codecId": "mysql/int@1",
+                  "dataType": "mysql/int",
+                  "default": {
+                    "expression": "autoincrement()",
+                    "kind": "function"
+                  },
+                  "nullable": false
+                },
+                "pointsAwarded": {
+                  "codecId": "mysql/int@1",
+                  "dataType": "mysql/int",
+                  "nullable": false
+                },
+                "solvedAt": {
+                  "codecId": "mysql/datetime@1",
+                  "dataType": "mysql/datetime",
+                  "default": {
+                    "expression": "now()",
+                    "kind": "function"
+                  },
+                  "nullable": false,
+                  "typeParams": {
+                    "precision": 3
+                  }
+                },
+                "userId": {
+                  "codecId": "mysql/int@1",
+                  "dataType": "mysql/int",
+                  "nullable": false
+                }
+              },
+              "foreignKeys": [
+                {
+                  "index": {
+                    "name": "Solve_challengeId_idx_73b8115d"
+                  },
+                  "source": {
+                    "columns": [
+                      "challengeId"
+                    ],
+                    "namespaceId": "unbound",
+                    "tableName": "Solve"
+                  },
+                  "target": {
+                    "columns": [
+                      "id"
+                    ],
+                    "namespaceId": "unbound",
+                    "tableName": "Challenge"
+                  }
+                },
+                {
+                  "index": {
+                    "name": "Solve_userId_idx_a489d58a"
+                  },
+                  "source": {
+                    "columns": [
+                      "userId"
+                    ],
+                    "namespaceId": "unbound",
+                    "tableName": "Solve"
+                  },
+                  "target": {
+                    "columns": [
+                      "id"
+                    ],
+                    "namespaceId": "unbound",
+                    "tableName": "User"
+                  }
+                }
+              ],
+              "indexes": [
+                {
+                  "columns": [
+                    "challengeId"
+                  ],
+                  "name": "Solve_challengeId_idx_73b8115d",
+                  "prefix": "Solve_challengeId_idx",
+                  "unique": false
+                },
+                {
+                  "columns": [
+                    "userId"
+                  ],
+                  "name": "Solve_userId_idx_a489d58a",
+                  "prefix": "Solve_userId_idx",
+                  "unique": false
+                }
+              ],
+              "primaryKey": {
+                "columns": [
+                  "id"
+                ]
+              },
+              "uniques": [
+                {
+                  "columns": [
+                    "userId",
+                    "challengeId"
                   ]
                 }
               ]
@@ -1321,10 +2058,10 @@
         "id": "unbound"
       }
     },
-    "storageHash": "a92212a006ac2b753fc5e91ce43079393f50fffdaa084936712fd0e88d650c11"
+    "storageHash": "0eaee099218cb1c8c65e99404769a7e5a2f1775afa0378c643144cd2b65ae9f4"
   },
   "execution": {
-    "executionHash": "88e499b56f27aaa172ef16085670b127b73ec9aa966fd9c7d1b24d1211e14413",
+    "executionHash": "4c1ccebafb49255896e7c2c76dc8c2c24733786823e19d50bba69576be735147",
     "mutations": {
       "defaults": [
         {
@@ -1344,8 +2081,30 @@
             "kind": "generator"
           },
           "ref": {
+            "entry": "Challenge",
+            "field": "updatedAt",
+            "namespace": "unbound"
+          }
+        },
+        {
+          "onCreate": {
+            "id": "timestampNow",
+            "kind": "generator"
+          },
+          "ref": {
             "entry": "Competition",
             "field": "createdAt",
+            "namespace": "unbound"
+          }
+        },
+        {
+          "onCreate": {
+            "id": "timestampNow",
+            "kind": "generator"
+          },
+          "ref": {
+            "entry": "HintUnlock",
+            "field": "unlockedAt",
             "namespace": "unbound"
           }
         },
@@ -1361,6 +2120,17 @@
           "ref": {
             "entry": "Score",
             "field": "updatedAt",
+            "namespace": "unbound"
+          }
+        },
+        {
+          "onCreate": {
+            "id": "timestampNow",
+            "kind": "generator"
+          },
+          "ref": {
+            "entry": "Solve",
+            "field": "solvedAt",
             "namespace": "unbound"
           }
         },

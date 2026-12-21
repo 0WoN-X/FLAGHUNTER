@@ -1,0 +1,916 @@
+[
+  {
+    "id": "table.Hint",
+    "label": "Create table Hint",
+    "summary": "Creates table Hint with its columns, primary key and unique constraints",
+    "operationClass": "additive",
+    "target": {
+      "id": "mysql",
+      "details": {
+        "objectType": "table",
+        "name": "Hint"
+      }
+    },
+    "precheck": [
+      {
+        "description": "ensure table \"Hint\" does not exist",
+        "sql": "SELECT (SELECT COUNT(*) FROM information_schema.TABLES WHERE TABLE_SCHEMA = DATABASE() AND TABLE_NAME = ?) = 0 AS result",
+        "params": [
+          "Hint"
+        ],
+        "expectation": {
+          "expects": "absent",
+          "object": "table \"Hint\""
+        }
+      }
+    ],
+    "execute": [
+      {
+        "description": "create table \"Hint\"",
+        "sql": "CREATE TABLE `Hint` (\n  `challengeId` int NOT NULL,\n  `id` int NOT NULL AUTO_INCREMENT,\n  `position` int NOT NULL,\n  `text` text NOT NULL,\n  PRIMARY KEY (`id`),\n  CONSTRAINT `Hint_challengeId_position_key` UNIQUE (`challengeId`, `position`)\n)",
+        "params": []
+      }
+    ],
+    "postcheck": [
+      {
+        "description": "verify table \"Hint\" exists",
+        "sql": "SELECT (SELECT COUNT(*) FROM information_schema.TABLES WHERE TABLE_SCHEMA = DATABASE() AND TABLE_NAME = ?) > 0 AS result",
+        "params": [
+          "Hint"
+        ],
+        "expectation": {
+          "expects": "present",
+          "object": "table \"Hint\""
+        }
+      }
+    ]
+  },
+  {
+    "id": "table.HintUnlock",
+    "label": "Create table HintUnlock",
+    "summary": "Creates table HintUnlock with its columns, primary key and unique constraints",
+    "operationClass": "additive",
+    "target": {
+      "id": "mysql",
+      "details": {
+        "objectType": "table",
+        "name": "HintUnlock"
+      }
+    },
+    "precheck": [
+      {
+        "description": "ensure table \"HintUnlock\" does not exist",
+        "sql": "SELECT (SELECT COUNT(*) FROM information_schema.TABLES WHERE TABLE_SCHEMA = DATABASE() AND TABLE_NAME = ?) = 0 AS result",
+        "params": [
+          "HintUnlock"
+        ],
+        "expectation": {
+          "expects": "absent",
+          "object": "table \"HintUnlock\""
+        }
+      }
+    ],
+    "execute": [
+      {
+        "description": "create table \"HintUnlock\"",
+        "sql": "CREATE TABLE `HintUnlock` (\n  `hintId` int NOT NULL,\n  `id` int NOT NULL AUTO_INCREMENT,\n  `penalty` int NOT NULL,\n  `unlockedAt` datetime(3) NOT NULL DEFAULT (CURRENT_TIMESTAMP(3)),\n  `userId` int NOT NULL,\n  PRIMARY KEY (`id`),\n  CONSTRAINT `HintUnlock_userId_hintId_key` UNIQUE (`userId`, `hintId`)\n)",
+        "params": []
+      }
+    ],
+    "postcheck": [
+      {
+        "description": "verify table \"HintUnlock\" exists",
+        "sql": "SELECT (SELECT COUNT(*) FROM information_schema.TABLES WHERE TABLE_SCHEMA = DATABASE() AND TABLE_NAME = ?) > 0 AS result",
+        "params": [
+          "HintUnlock"
+        ],
+        "expectation": {
+          "expects": "present",
+          "object": "table \"HintUnlock\""
+        }
+      }
+    ]
+  },
+  {
+    "id": "table.Solve",
+    "label": "Create table Solve",
+    "summary": "Creates table Solve with its columns, primary key and unique constraints",
+    "operationClass": "additive",
+    "target": {
+      "id": "mysql",
+      "details": {
+        "objectType": "table",
+        "name": "Solve"
+      }
+    },
+    "precheck": [
+      {
+        "description": "ensure table \"Solve\" does not exist",
+        "sql": "SELECT (SELECT COUNT(*) FROM information_schema.TABLES WHERE TABLE_SCHEMA = DATABASE() AND TABLE_NAME = ?) = 0 AS result",
+        "params": [
+          "Solve"
+        ],
+        "expectation": {
+          "expects": "absent",
+          "object": "table \"Solve\""
+        }
+      }
+    ],
+    "execute": [
+      {
+        "description": "create table \"Solve\"",
+        "sql": "CREATE TABLE `Solve` (\n  `challengeId` int NOT NULL,\n  `id` int NOT NULL AUTO_INCREMENT,\n  `pointsAwarded` int NOT NULL,\n  `solvedAt` datetime(3) NOT NULL DEFAULT (CURRENT_TIMESTAMP(3)),\n  `userId` int NOT NULL,\n  PRIMARY KEY (`id`),\n  CONSTRAINT `Solve_userId_challengeId_key` UNIQUE (`userId`, `challengeId`)\n)",
+        "params": []
+      }
+    ],
+    "postcheck": [
+      {
+        "description": "verify table \"Solve\" exists",
+        "sql": "SELECT (SELECT COUNT(*) FROM information_schema.TABLES WHERE TABLE_SCHEMA = DATABASE() AND TABLE_NAME = ?) > 0 AS result",
+        "params": [
+          "Solve"
+        ],
+        "expectation": {
+          "expects": "present",
+          "object": "table \"Solve\""
+        }
+      }
+    ]
+  },
+  {
+    "id": "column.Challenge.assetName",
+    "label": "Add column assetName on Challenge",
+    "summary": "Adds column assetName to Challenge",
+    "operationClass": "additive",
+    "target": {
+      "id": "mysql",
+      "details": {
+        "objectType": "column",
+        "name": "assetName",
+        "table": "Challenge"
+      }
+    },
+    "precheck": [
+      {
+        "description": "ensure table \"Challenge\" exists",
+        "sql": "SELECT (SELECT COUNT(*) FROM information_schema.TABLES WHERE TABLE_SCHEMA = DATABASE() AND TABLE_NAME = ?) > 0 AS result",
+        "params": [
+          "Challenge"
+        ],
+        "expectation": {
+          "expects": "present",
+          "object": "table \"Challenge\""
+        }
+      },
+      {
+        "description": "ensure column \"assetName\" is missing on \"Challenge\"",
+        "sql": "SELECT (SELECT COUNT(*) FROM information_schema.COLUMNS WHERE TABLE_SCHEMA = DATABASE() AND TABLE_NAME = ? AND COLUMN_NAME = ?) = 0 AS result",
+        "params": [
+          "Challenge",
+          "assetName"
+        ],
+        "expectation": {
+          "expects": "absent",
+          "object": "column \"assetName\" on \"Challenge\""
+        }
+      }
+    ],
+    "execute": [
+      {
+        "description": "add column \"assetName\" to \"Challenge\"",
+        "sql": "ALTER TABLE `Challenge` ADD COLUMN `assetName` varchar(191)"
+      }
+    ],
+    "postcheck": [
+      {
+        "description": "verify column \"assetName\" exists on \"Challenge\"",
+        "sql": "SELECT (SELECT COUNT(*) FROM information_schema.COLUMNS WHERE TABLE_SCHEMA = DATABASE() AND TABLE_NAME = ? AND COLUMN_NAME = ?) > 0 AS result",
+        "params": [
+          "Challenge",
+          "assetName"
+        ],
+        "expectation": {
+          "expects": "present",
+          "object": "column \"assetName\" on \"Challenge\""
+        }
+      }
+    ]
+  },
+  {
+    "id": "column.Challenge.flagHash",
+    "label": "Add column flagHash on Challenge",
+    "summary": "Adds column flagHash to Challenge",
+    "operationClass": "additive",
+    "target": {
+      "id": "mysql",
+      "details": {
+        "objectType": "column",
+        "name": "flagHash",
+        "table": "Challenge"
+      }
+    },
+    "precheck": [
+      {
+        "description": "ensure table \"Challenge\" exists",
+        "sql": "SELECT (SELECT COUNT(*) FROM information_schema.TABLES WHERE TABLE_SCHEMA = DATABASE() AND TABLE_NAME = ?) > 0 AS result",
+        "params": [
+          "Challenge"
+        ],
+        "expectation": {
+          "expects": "present",
+          "object": "table \"Challenge\""
+        }
+      },
+      {
+        "description": "ensure column \"flagHash\" is missing on \"Challenge\"",
+        "sql": "SELECT (SELECT COUNT(*) FROM information_schema.COLUMNS WHERE TABLE_SCHEMA = DATABASE() AND TABLE_NAME = ? AND COLUMN_NAME = ?) = 0 AS result",
+        "params": [
+          "Challenge",
+          "flagHash"
+        ],
+        "expectation": {
+          "expects": "absent",
+          "object": "column \"flagHash\" on \"Challenge\""
+        }
+      }
+    ],
+    "execute": [
+      {
+        "description": "add column \"flagHash\" to \"Challenge\"",
+        "sql": "ALTER TABLE `Challenge` ADD COLUMN `flagHash` varchar(191)"
+      }
+    ],
+    "postcheck": [
+      {
+        "description": "verify column \"flagHash\" exists on \"Challenge\"",
+        "sql": "SELECT (SELECT COUNT(*) FROM information_schema.COLUMNS WHERE TABLE_SCHEMA = DATABASE() AND TABLE_NAME = ? AND COLUMN_NAME = ?) > 0 AS result",
+        "params": [
+          "Challenge",
+          "flagHash"
+        ],
+        "expectation": {
+          "expects": "present",
+          "object": "column \"flagHash\" on \"Challenge\""
+        }
+      }
+    ]
+  },
+  {
+    "id": "column.Challenge.slug",
+    "label": "Add column slug on Challenge",
+    "summary": "Adds column slug to Challenge",
+    "operationClass": "additive",
+    "target": {
+      "id": "mysql",
+      "details": {
+        "objectType": "column",
+        "name": "slug",
+        "table": "Challenge"
+      }
+    },
+    "precheck": [
+      {
+        "description": "ensure table \"Challenge\" exists",
+        "sql": "SELECT (SELECT COUNT(*) FROM information_schema.TABLES WHERE TABLE_SCHEMA = DATABASE() AND TABLE_NAME = ?) > 0 AS result",
+        "params": [
+          "Challenge"
+        ],
+        "expectation": {
+          "expects": "present",
+          "object": "table \"Challenge\""
+        }
+      },
+      {
+        "description": "ensure column \"slug\" is missing on \"Challenge\"",
+        "sql": "SELECT (SELECT COUNT(*) FROM information_schema.COLUMNS WHERE TABLE_SCHEMA = DATABASE() AND TABLE_NAME = ? AND COLUMN_NAME = ?) = 0 AS result",
+        "params": [
+          "Challenge",
+          "slug"
+        ],
+        "expectation": {
+          "expects": "absent",
+          "object": "column \"slug\" on \"Challenge\""
+        }
+      }
+    ],
+    "execute": [
+      {
+        "description": "add column \"slug\" to \"Challenge\"",
+        "sql": "ALTER TABLE `Challenge` ADD COLUMN `slug` varchar(191)"
+      }
+    ],
+    "postcheck": [
+      {
+        "description": "verify column \"slug\" exists on \"Challenge\"",
+        "sql": "SELECT (SELECT COUNT(*) FROM information_schema.COLUMNS WHERE TABLE_SCHEMA = DATABASE() AND TABLE_NAME = ? AND COLUMN_NAME = ?) > 0 AS result",
+        "params": [
+          "Challenge",
+          "slug"
+        ],
+        "expectation": {
+          "expects": "present",
+          "object": "column \"slug\" on \"Challenge\""
+        }
+      }
+    ]
+  },
+  {
+    "id": "column.Challenge.updatedAt",
+    "label": "Add column updatedAt on Challenge",
+    "summary": "Adds column updatedAt to Challenge",
+    "operationClass": "additive",
+    "target": {
+      "id": "mysql",
+      "details": {
+        "objectType": "column",
+        "name": "updatedAt",
+        "table": "Challenge"
+      }
+    },
+    "precheck": [
+      {
+        "description": "ensure table \"Challenge\" exists",
+        "sql": "SELECT (SELECT COUNT(*) FROM information_schema.TABLES WHERE TABLE_SCHEMA = DATABASE() AND TABLE_NAME = ?) > 0 AS result",
+        "params": [
+          "Challenge"
+        ],
+        "expectation": {
+          "expects": "present",
+          "object": "table \"Challenge\""
+        }
+      },
+      {
+        "description": "ensure column \"updatedAt\" is missing on \"Challenge\"",
+        "sql": "SELECT (SELECT COUNT(*) FROM information_schema.COLUMNS WHERE TABLE_SCHEMA = DATABASE() AND TABLE_NAME = ? AND COLUMN_NAME = ?) = 0 AS result",
+        "params": [
+          "Challenge",
+          "updatedAt"
+        ],
+        "expectation": {
+          "expects": "absent",
+          "object": "column \"updatedAt\" on \"Challenge\""
+        }
+      }
+    ],
+    "execute": [
+      {
+        "description": "add column \"updatedAt\" to \"Challenge\"",
+        "sql": "ALTER TABLE `Challenge` ADD COLUMN `updatedAt` datetime(3) NOT NULL DEFAULT (CURRENT_TIMESTAMP(3))"
+      }
+    ],
+    "postcheck": [
+      {
+        "description": "verify column \"updatedAt\" exists on \"Challenge\"",
+        "sql": "SELECT (SELECT COUNT(*) FROM information_schema.COLUMNS WHERE TABLE_SCHEMA = DATABASE() AND TABLE_NAME = ? AND COLUMN_NAME = ?) > 0 AS result",
+        "params": [
+          "Challenge",
+          "updatedAt"
+        ],
+        "expectation": {
+          "expects": "present",
+          "object": "column \"updatedAt\" on \"Challenge\""
+        }
+      }
+    ]
+  },
+  {
+    "id": "unique.Challenge.Challenge_slug_key",
+    "label": "Add unique constraint Challenge_slug_key on Challenge",
+    "summary": "Adds unique constraint Challenge_slug_key on Challenge",
+    "operationClass": "additive",
+    "target": {
+      "id": "mysql",
+      "details": {
+        "objectType": "unique",
+        "name": "Challenge_slug_key",
+        "table": "Challenge"
+      }
+    },
+    "precheck": [
+      {
+        "description": "ensure unique constraint \"Challenge_slug_key\" is missing",
+        "sql": "SELECT (SELECT COUNT(*) FROM information_schema.TABLE_CONSTRAINTS WHERE TABLE_SCHEMA = DATABASE() AND TABLE_NAME = ? AND CONSTRAINT_NAME = ? AND CONSTRAINT_TYPE = ?) = 0 AS result",
+        "params": [
+          "Challenge",
+          "Challenge_slug_key",
+          "UNIQUE"
+        ],
+        "expectation": {
+          "expects": "absent",
+          "object": "unique constraint \"Challenge_slug_key\" on \"Challenge\""
+        }
+      }
+    ],
+    "execute": [
+      {
+        "description": "add unique constraint \"Challenge_slug_key\"",
+        "sql": "ALTER TABLE `Challenge` ADD CONSTRAINT `Challenge_slug_key` UNIQUE (`slug`)"
+      }
+    ],
+    "postcheck": [
+      {
+        "description": "verify unique constraint \"Challenge_slug_key\" exists",
+        "sql": "SELECT (SELECT COUNT(*) FROM information_schema.TABLE_CONSTRAINTS WHERE TABLE_SCHEMA = DATABASE() AND TABLE_NAME = ? AND CONSTRAINT_NAME = ? AND CONSTRAINT_TYPE = ?) > 0 AS result",
+        "params": [
+          "Challenge",
+          "Challenge_slug_key",
+          "UNIQUE"
+        ],
+        "expectation": {
+          "expects": "present",
+          "object": "unique constraint \"Challenge_slug_key\" on \"Challenge\""
+        }
+      }
+    ]
+  },
+  {
+    "id": "index.Hint.Hint_challengeId_idx_73b8115d",
+    "label": "Create index Hint_challengeId_idx_73b8115d on Hint",
+    "summary": "Creates index Hint_challengeId_idx_73b8115d on Hint",
+    "operationClass": "additive",
+    "target": {
+      "id": "mysql",
+      "details": {
+        "objectType": "index",
+        "name": "Hint_challengeId_idx_73b8115d",
+        "table": "Hint"
+      }
+    },
+    "precheck": [
+      {
+        "description": "ensure index \"Hint_challengeId_idx_73b8115d\" is missing",
+        "sql": "SELECT (SELECT COUNT(*) FROM information_schema.STATISTICS WHERE TABLE_SCHEMA = DATABASE() AND TABLE_NAME = ? AND INDEX_NAME = ?) = 0 AS result",
+        "params": [
+          "Hint",
+          "Hint_challengeId_idx_73b8115d"
+        ],
+        "expectation": {
+          "expects": "absent",
+          "object": "index \"Hint_challengeId_idx_73b8115d\" on \"Hint\""
+        }
+      }
+    ],
+    "execute": [
+      {
+        "description": "create index \"Hint_challengeId_idx_73b8115d\"",
+        "sql": "CREATE INDEX `Hint_challengeId_idx_73b8115d` ON `Hint` (`challengeId`)"
+      }
+    ],
+    "postcheck": [
+      {
+        "description": "verify index \"Hint_challengeId_idx_73b8115d\" exists",
+        "sql": "SELECT (SELECT COUNT(*) FROM information_schema.STATISTICS WHERE TABLE_SCHEMA = DATABASE() AND TABLE_NAME = ? AND INDEX_NAME = ?) > 0 AS result",
+        "params": [
+          "Hint",
+          "Hint_challengeId_idx_73b8115d"
+        ],
+        "expectation": {
+          "expects": "present",
+          "object": "index \"Hint_challengeId_idx_73b8115d\" on \"Hint\""
+        }
+      }
+    ]
+  },
+  {
+    "id": "index.HintUnlock.HintUnlock_hintId_idx_8d61de4b",
+    "label": "Create index HintUnlock_hintId_idx_8d61de4b on HintUnlock",
+    "summary": "Creates index HintUnlock_hintId_idx_8d61de4b on HintUnlock",
+    "operationClass": "additive",
+    "target": {
+      "id": "mysql",
+      "details": {
+        "objectType": "index",
+        "name": "HintUnlock_hintId_idx_8d61de4b",
+        "table": "HintUnlock"
+      }
+    },
+    "precheck": [
+      {
+        "description": "ensure index \"HintUnlock_hintId_idx_8d61de4b\" is missing",
+        "sql": "SELECT (SELECT COUNT(*) FROM information_schema.STATISTICS WHERE TABLE_SCHEMA = DATABASE() AND TABLE_NAME = ? AND INDEX_NAME = ?) = 0 AS result",
+        "params": [
+          "HintUnlock",
+          "HintUnlock_hintId_idx_8d61de4b"
+        ],
+        "expectation": {
+          "expects": "absent",
+          "object": "index \"HintUnlock_hintId_idx_8d61de4b\" on \"HintUnlock\""
+        }
+      }
+    ],
+    "execute": [
+      {
+        "description": "create index \"HintUnlock_hintId_idx_8d61de4b\"",
+        "sql": "CREATE INDEX `HintUnlock_hintId_idx_8d61de4b` ON `HintUnlock` (`hintId`)"
+      }
+    ],
+    "postcheck": [
+      {
+        "description": "verify index \"HintUnlock_hintId_idx_8d61de4b\" exists",
+        "sql": "SELECT (SELECT COUNT(*) FROM information_schema.STATISTICS WHERE TABLE_SCHEMA = DATABASE() AND TABLE_NAME = ? AND INDEX_NAME = ?) > 0 AS result",
+        "params": [
+          "HintUnlock",
+          "HintUnlock_hintId_idx_8d61de4b"
+        ],
+        "expectation": {
+          "expects": "present",
+          "object": "index \"HintUnlock_hintId_idx_8d61de4b\" on \"HintUnlock\""
+        }
+      }
+    ]
+  },
+  {
+    "id": "index.HintUnlock.HintUnlock_userId_idx_a489d58a",
+    "label": "Create index HintUnlock_userId_idx_a489d58a on HintUnlock",
+    "summary": "Creates index HintUnlock_userId_idx_a489d58a on HintUnlock",
+    "operationClass": "additive",
+    "target": {
+      "id": "mysql",
+      "details": {
+        "objectType": "index",
+        "name": "HintUnlock_userId_idx_a489d58a",
+        "table": "HintUnlock"
+      }
+    },
+    "precheck": [
+      {
+        "description": "ensure index \"HintUnlock_userId_idx_a489d58a\" is missing",
+        "sql": "SELECT (SELECT COUNT(*) FROM information_schema.STATISTICS WHERE TABLE_SCHEMA = DATABASE() AND TABLE_NAME = ? AND INDEX_NAME = ?) = 0 AS result",
+        "params": [
+          "HintUnlock",
+          "HintUnlock_userId_idx_a489d58a"
+        ],
+        "expectation": {
+          "expects": "absent",
+          "object": "index \"HintUnlock_userId_idx_a489d58a\" on \"HintUnlock\""
+        }
+      }
+    ],
+    "execute": [
+      {
+        "description": "create index \"HintUnlock_userId_idx_a489d58a\"",
+        "sql": "CREATE INDEX `HintUnlock_userId_idx_a489d58a` ON `HintUnlock` (`userId`)"
+      }
+    ],
+    "postcheck": [
+      {
+        "description": "verify index \"HintUnlock_userId_idx_a489d58a\" exists",
+        "sql": "SELECT (SELECT COUNT(*) FROM information_schema.STATISTICS WHERE TABLE_SCHEMA = DATABASE() AND TABLE_NAME = ? AND INDEX_NAME = ?) > 0 AS result",
+        "params": [
+          "HintUnlock",
+          "HintUnlock_userId_idx_a489d58a"
+        ],
+        "expectation": {
+          "expects": "present",
+          "object": "index \"HintUnlock_userId_idx_a489d58a\" on \"HintUnlock\""
+        }
+      }
+    ]
+  },
+  {
+    "id": "index.Solve.Solve_challengeId_idx_73b8115d",
+    "label": "Create index Solve_challengeId_idx_73b8115d on Solve",
+    "summary": "Creates index Solve_challengeId_idx_73b8115d on Solve",
+    "operationClass": "additive",
+    "target": {
+      "id": "mysql",
+      "details": {
+        "objectType": "index",
+        "name": "Solve_challengeId_idx_73b8115d",
+        "table": "Solve"
+      }
+    },
+    "precheck": [
+      {
+        "description": "ensure index \"Solve_challengeId_idx_73b8115d\" is missing",
+        "sql": "SELECT (SELECT COUNT(*) FROM information_schema.STATISTICS WHERE TABLE_SCHEMA = DATABASE() AND TABLE_NAME = ? AND INDEX_NAME = ?) = 0 AS result",
+        "params": [
+          "Solve",
+          "Solve_challengeId_idx_73b8115d"
+        ],
+        "expectation": {
+          "expects": "absent",
+          "object": "index \"Solve_challengeId_idx_73b8115d\" on \"Solve\""
+        }
+      }
+    ],
+    "execute": [
+      {
+        "description": "create index \"Solve_challengeId_idx_73b8115d\"",
+        "sql": "CREATE INDEX `Solve_challengeId_idx_73b8115d` ON `Solve` (`challengeId`)"
+      }
+    ],
+    "postcheck": [
+      {
+        "description": "verify index \"Solve_challengeId_idx_73b8115d\" exists",
+        "sql": "SELECT (SELECT COUNT(*) FROM information_schema.STATISTICS WHERE TABLE_SCHEMA = DATABASE() AND TABLE_NAME = ? AND INDEX_NAME = ?) > 0 AS result",
+        "params": [
+          "Solve",
+          "Solve_challengeId_idx_73b8115d"
+        ],
+        "expectation": {
+          "expects": "present",
+          "object": "index \"Solve_challengeId_idx_73b8115d\" on \"Solve\""
+        }
+      }
+    ]
+  },
+  {
+    "id": "index.Solve.Solve_userId_idx_a489d58a",
+    "label": "Create index Solve_userId_idx_a489d58a on Solve",
+    "summary": "Creates index Solve_userId_idx_a489d58a on Solve",
+    "operationClass": "additive",
+    "target": {
+      "id": "mysql",
+      "details": {
+        "objectType": "index",
+        "name": "Solve_userId_idx_a489d58a",
+        "table": "Solve"
+      }
+    },
+    "precheck": [
+      {
+        "description": "ensure index \"Solve_userId_idx_a489d58a\" is missing",
+        "sql": "SELECT (SELECT COUNT(*) FROM information_schema.STATISTICS WHERE TABLE_SCHEMA = DATABASE() AND TABLE_NAME = ? AND INDEX_NAME = ?) = 0 AS result",
+        "params": [
+          "Solve",
+          "Solve_userId_idx_a489d58a"
+        ],
+        "expectation": {
+          "expects": "absent",
+          "object": "index \"Solve_userId_idx_a489d58a\" on \"Solve\""
+        }
+      }
+    ],
+    "execute": [
+      {
+        "description": "create index \"Solve_userId_idx_a489d58a\"",
+        "sql": "CREATE INDEX `Solve_userId_idx_a489d58a` ON `Solve` (`userId`)"
+      }
+    ],
+    "postcheck": [
+      {
+        "description": "verify index \"Solve_userId_idx_a489d58a\" exists",
+        "sql": "SELECT (SELECT COUNT(*) FROM information_schema.STATISTICS WHERE TABLE_SCHEMA = DATABASE() AND TABLE_NAME = ? AND INDEX_NAME = ?) > 0 AS result",
+        "params": [
+          "Solve",
+          "Solve_userId_idx_a489d58a"
+        ],
+        "expectation": {
+          "expects": "present",
+          "object": "index \"Solve_userId_idx_a489d58a\" on \"Solve\""
+        }
+      }
+    ]
+  },
+  {
+    "id": "foreignKey.Hint.Hint_challengeId_fkey",
+    "label": "Add foreign key Hint_challengeId_fkey on Hint",
+    "summary": "Adds foreign key Hint_challengeId_fkey on Hint referencing Challenge",
+    "operationClass": "additive",
+    "target": {
+      "id": "mysql",
+      "details": {
+        "objectType": "foreignKey",
+        "name": "Hint_challengeId_fkey",
+        "table": "Hint"
+      }
+    },
+    "precheck": [
+      {
+        "description": "ensure foreign key \"Hint_challengeId_fkey\" is missing",
+        "sql": "SELECT (SELECT COUNT(*) FROM information_schema.TABLE_CONSTRAINTS WHERE TABLE_SCHEMA = DATABASE() AND TABLE_NAME = ? AND CONSTRAINT_NAME = ? AND CONSTRAINT_TYPE = ?) = 0 AS result",
+        "params": [
+          "Hint",
+          "Hint_challengeId_fkey",
+          "FOREIGN KEY"
+        ],
+        "expectation": {
+          "expects": "absent",
+          "object": "foreign key \"Hint_challengeId_fkey\" on \"Hint\""
+        }
+      }
+    ],
+    "execute": [
+      {
+        "description": "add foreign key \"Hint_challengeId_fkey\"",
+        "sql": "ALTER TABLE `Hint` ADD CONSTRAINT `Hint_challengeId_fkey` FOREIGN KEY (`challengeId`) REFERENCES `Challenge` (`id`)"
+      }
+    ],
+    "postcheck": [
+      {
+        "description": "verify foreign key \"Hint_challengeId_fkey\" exists",
+        "sql": "SELECT (SELECT COUNT(*) FROM information_schema.TABLE_CONSTRAINTS WHERE TABLE_SCHEMA = DATABASE() AND TABLE_NAME = ? AND CONSTRAINT_NAME = ? AND CONSTRAINT_TYPE = ?) > 0 AS result",
+        "params": [
+          "Hint",
+          "Hint_challengeId_fkey",
+          "FOREIGN KEY"
+        ],
+        "expectation": {
+          "expects": "present",
+          "object": "foreign key \"Hint_challengeId_fkey\" on \"Hint\""
+        }
+      }
+    ]
+  },
+  {
+    "id": "foreignKey.HintUnlock.HintUnlock_hintId_fkey",
+    "label": "Add foreign key HintUnlock_hintId_fkey on HintUnlock",
+    "summary": "Adds foreign key HintUnlock_hintId_fkey on HintUnlock referencing Hint",
+    "operationClass": "additive",
+    "target": {
+      "id": "mysql",
+      "details": {
+        "objectType": "foreignKey",
+        "name": "HintUnlock_hintId_fkey",
+        "table": "HintUnlock"
+      }
+    },
+    "precheck": [
+      {
+        "description": "ensure foreign key \"HintUnlock_hintId_fkey\" is missing",
+        "sql": "SELECT (SELECT COUNT(*) FROM information_schema.TABLE_CONSTRAINTS WHERE TABLE_SCHEMA = DATABASE() AND TABLE_NAME = ? AND CONSTRAINT_NAME = ? AND CONSTRAINT_TYPE = ?) = 0 AS result",
+        "params": [
+          "HintUnlock",
+          "HintUnlock_hintId_fkey",
+          "FOREIGN KEY"
+        ],
+        "expectation": {
+          "expects": "absent",
+          "object": "foreign key \"HintUnlock_hintId_fkey\" on \"HintUnlock\""
+        }
+      }
+    ],
+    "execute": [
+      {
+        "description": "add foreign key \"HintUnlock_hintId_fkey\"",
+        "sql": "ALTER TABLE `HintUnlock` ADD CONSTRAINT `HintUnlock_hintId_fkey` FOREIGN KEY (`hintId`) REFERENCES `Hint` (`id`)"
+      }
+    ],
+    "postcheck": [
+      {
+        "description": "verify foreign key \"HintUnlock_hintId_fkey\" exists",
+        "sql": "SELECT (SELECT COUNT(*) FROM information_schema.TABLE_CONSTRAINTS WHERE TABLE_SCHEMA = DATABASE() AND TABLE_NAME = ? AND CONSTRAINT_NAME = ? AND CONSTRAINT_TYPE = ?) > 0 AS result",
+        "params": [
+          "HintUnlock",
+          "HintUnlock_hintId_fkey",
+          "FOREIGN KEY"
+        ],
+        "expectation": {
+          "expects": "present",
+          "object": "foreign key \"HintUnlock_hintId_fkey\" on \"HintUnlock\""
+        }
+      }
+    ]
+  },
+  {
+    "id": "foreignKey.HintUnlock.HintUnlock_userId_fkey",
+    "label": "Add foreign key HintUnlock_userId_fkey on HintUnlock",
+    "summary": "Adds foreign key HintUnlock_userId_fkey on HintUnlock referencing User",
+    "operationClass": "additive",
+    "target": {
+      "id": "mysql",
+      "details": {
+        "objectType": "foreignKey",
+        "name": "HintUnlock_userId_fkey",
+        "table": "HintUnlock"
+      }
+    },
+    "precheck": [
+      {
+        "description": "ensure foreign key \"HintUnlock_userId_fkey\" is missing",
+        "sql": "SELECT (SELECT COUNT(*) FROM information_schema.TABLE_CONSTRAINTS WHERE TABLE_SCHEMA = DATABASE() AND TABLE_NAME = ? AND CONSTRAINT_NAME = ? AND CONSTRAINT_TYPE = ?) = 0 AS result",
+        "params": [
+          "HintUnlock",
+          "HintUnlock_userId_fkey",
+          "FOREIGN KEY"
+        ],
+        "expectation": {
+          "expects": "absent",
+          "object": "foreign key \"HintUnlock_userId_fkey\" on \"HintUnlock\""
+        }
+      }
+    ],
+    "execute": [
+      {
+        "description": "add foreign key \"HintUnlock_userId_fkey\"",
+        "sql": "ALTER TABLE `HintUnlock` ADD CONSTRAINT `HintUnlock_userId_fkey` FOREIGN KEY (`userId`) REFERENCES `User` (`id`)"
+      }
+    ],
+    "postcheck": [
+      {
+        "description": "verify foreign key \"HintUnlock_userId_fkey\" exists",
+        "sql": "SELECT (SELECT COUNT(*) FROM information_schema.TABLE_CONSTRAINTS WHERE TABLE_SCHEMA = DATABASE() AND TABLE_NAME = ? AND CONSTRAINT_NAME = ? AND CONSTRAINT_TYPE = ?) > 0 AS result",
+        "params": [
+          "HintUnlock",
+          "HintUnlock_userId_fkey",
+          "FOREIGN KEY"
+        ],
+        "expectation": {
+          "expects": "present",
+          "object": "foreign key \"HintUnlock_userId_fkey\" on \"HintUnlock\""
+        }
+      }
+    ]
+  },
+  {
+    "id": "foreignKey.Solve.Solve_challengeId_fkey",
+    "label": "Add foreign key Solve_challengeId_fkey on Solve",
+    "summary": "Adds foreign key Solve_challengeId_fkey on Solve referencing Challenge",
+    "operationClass": "additive",
+    "target": {
+      "id": "mysql",
+      "details": {
+        "objectType": "foreignKey",
+        "name": "Solve_challengeId_fkey",
+        "table": "Solve"
+      }
+    },
+    "precheck": [
+      {
+        "description": "ensure foreign key \"Solve_challengeId_fkey\" is missing",
+        "sql": "SELECT (SELECT COUNT(*) FROM information_schema.TABLE_CONSTRAINTS WHERE TABLE_SCHEMA = DATABASE() AND TABLE_NAME = ? AND CONSTRAINT_NAME = ? AND CONSTRAINT_TYPE = ?) = 0 AS result",
+        "params": [
+          "Solve",
+          "Solve_challengeId_fkey",
+          "FOREIGN KEY"
+        ],
+        "expectation": {
+          "expects": "absent",
+          "object": "foreign key \"Solve_challengeId_fkey\" on \"Solve\""
+        }
+      }
+    ],
+    "execute": [
+      {
+        "description": "add foreign key \"Solve_challengeId_fkey\"",
+        "sql": "ALTER TABLE `Solve` ADD CONSTRAINT `Solve_challengeId_fkey` FOREIGN KEY (`challengeId`) REFERENCES `Challenge` (`id`)"
+      }
+    ],
+    "postcheck": [
+      {
+        "description": "verify foreign key \"Solve_challengeId_fkey\" exists",
+        "sql": "SELECT (SELECT COUNT(*) FROM information_schema.TABLE_CONSTRAINTS WHERE TABLE_SCHEMA = DATABASE() AND TABLE_NAME = ? AND CONSTRAINT_NAME = ? AND CONSTRAINT_TYPE = ?) > 0 AS result",
+        "params": [
+          "Solve",
+          "Solve_challengeId_fkey",
+          "FOREIGN KEY"
+        ],
+        "expectation": {
+          "expects": "present",
+          "object": "foreign key \"Solve_challengeId_fkey\" on \"Solve\""
+        }
+      }
+    ]
+  },
+  {
+    "id": "foreignKey.Solve.Solve_userId_fkey",
+    "label": "Add foreign key Solve_userId_fkey on Solve",
+    "summary": "Adds foreign key Solve_userId_fkey on Solve referencing User",
+    "operationClass": "additive",
+    "target": {
+      "id": "mysql",
+      "details": {
+        "objectType": "foreignKey",
+        "name": "Solve_userId_fkey",
+        "table": "Solve"
+      }
+    },
+    "precheck": [
+      {
+        "description": "ensure foreign key \"Solve_userId_fkey\" is missing",
+        "sql": "SELECT (SELECT COUNT(*) FROM information_schema.TABLE_CONSTRAINTS WHERE TABLE_SCHEMA = DATABASE() AND TABLE_NAME = ? AND CONSTRAINT_NAME = ? AND CONSTRAINT_TYPE = ?) = 0 AS result",
+        "params": [
+          "Solve",
+          "Solve_userId_fkey",
+          "FOREIGN KEY"
+        ],
+        "expectation": {
+          "expects": "absent",
+          "object": "foreign key \"Solve_userId_fkey\" on \"Solve\""
+        }
+      }
+    ],
+    "execute": [
+      {
+        "description": "add foreign key \"Solve_userId_fkey\"",
+        "sql": "ALTER TABLE `Solve` ADD CONSTRAINT `Solve_userId_fkey` FOREIGN KEY (`userId`) REFERENCES `User` (`id`)"
+      }
+    ],
+    "postcheck": [
+      {
+        "description": "verify foreign key \"Solve_userId_fkey\" exists",
+        "sql": "SELECT (SELECT COUNT(*) FROM information_schema.TABLE_CONSTRAINTS WHERE TABLE_SCHEMA = DATABASE() AND TABLE_NAME = ? AND CONSTRAINT_NAME = ? AND CONSTRAINT_TYPE = ?) > 0 AS result",
+        "params": [
+          "Solve",
+          "Solve_userId_fkey",
+          "FOREIGN KEY"
+        ],
+        "expectation": {
+          "expects": "present",
+          "object": "foreign key \"Solve_userId_fkey\" on \"Solve\""
+        }
+      }
+    ]
+  }
+]
