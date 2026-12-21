@@ -1,0 +1,83 @@
+
+// use prisma-8
+
+capabilities {
+  +mysql8_4
+  +mysqlDriver
+}
+
+model User {
+  id        Int      @id @default(autoincrement())
+  email     String   @unique
+  username  String?  @unique
+  name      String?
+  password  String
+  role      String   @default("STUDENT")
+  createdAt DateTime @default(now()) @onCreate(now())
+  updatedAt temporal.UpdatedAt
+
+  submissions Submission[]
+  scores      Score[]
+}
+
+model Category {
+  id          Int      @id @default(autoincrement())
+  name        String   @unique
+  description String?
+
+  challenges Challenge[]
+}
+
+model Challenge {
+  id          Int      @id @default(autoincrement())
+  title       String
+  description String
+  difficulty  String   @default("EASY")
+  points      Int      @default(100)
+  categoryId  Int
+  isActive    Boolean  @default(true)
+  createdAt   DateTime @default(now()) @onCreate(now())
+
+  category    Category @relation(fields: [categoryId], references: [id])
+  submissions Submission[]
+}
+
+model Competition {
+  id          Int      @id @default(autoincrement())
+  title       String
+  description String?
+  startDate   DateTime
+  endDate     DateTime
+  status      String   @default("UPCOMING")
+  createdAt   DateTime @default(now()) @onCreate(now())
+
+  submissions Submission[]
+  scores      Score[]
+}
+
+model Submission {
+  id            Int      @id @default(autoincrement())
+  userId        Int
+  challengeId   Int
+  competitionId Int
+  answer        String
+  isCorrect     Boolean  @default(false)
+  submittedAt   DateTime @default(now()) @onCreate(now())
+
+  user        User        @relation(fields: [userId], references: [id])
+  challenge   Challenge   @relation(fields: [challengeId], references: [id])
+  competition Competition @relation(fields: [competitionId], references: [id])
+}
+
+model Score {
+  id            Int      @id @default(autoincrement())
+  userId        Int
+  competitionId Int
+  points        Int      @default(0)
+  updatedAt     temporal.UpdatedAt
+
+  user        User        @relation(fields: [userId], references: [id])
+  competition Competition @relation(fields: [competitionId], references: [id])
+
+  @@unique([userId, competitionId])
+}
