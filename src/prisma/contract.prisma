@@ -7,14 +7,14 @@ capabilities {
 }
 
 model User {
-  id        Int      @id @default(autoincrement())
-  email     String   @unique
-  username  String?  @unique
-  name      String?
-  password  String
-  role      String   @default("STUDENT")
-  createdAt DateTime @default(now()) @onCreate(now())
-  updatedAt temporal.UpdatedAt
+  id           Int      @id @default(autoincrement())
+  email        String   @unique
+  username     String?  @unique
+  name         String?
+  passwordHash String
+  role         String   @default("STUDENT")
+  createdAt    DateTime @default(now()) @onCreate(now())
+  updatedAt    temporal.UpdatedAt
 
   submissions Submission[]
   scores      Score[]
@@ -23,7 +23,7 @@ model User {
 model Category {
   id          Int      @id @default(autoincrement())
   name        String   @unique
-  description String?
+  description Text?
 
   challenges Challenge[]
 }
@@ -31,7 +31,7 @@ model Category {
 model Challenge {
   id          Int      @id @default(autoincrement())
   title       String
-  description String
+  description Text
   difficulty  String   @default("EASY")
   points      Int      @default(100)
   categoryId  Int
@@ -60,7 +60,7 @@ model Submission {
   userId        Int
   challengeId   Int
   competitionId Int
-  answer        String
+  answer        Text
   isCorrect     Boolean  @default(false)
   submittedAt   DateTime @default(now()) @onCreate(now())
 
@@ -81,3 +81,4 @@ model Score {
 
   @@unique([userId, competitionId])
 }
+

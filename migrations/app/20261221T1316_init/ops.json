@@ -1,0 +1,866 @@
+[
+  {
+    "id": "table.Category",
+    "label": "Create table Category",
+    "summary": "Creates table Category with its columns, primary key and unique constraints",
+    "operationClass": "additive",
+    "target": {
+      "id": "mysql",
+      "details": {
+        "objectType": "table",
+        "name": "Category"
+      }
+    },
+    "precheck": [
+      {
+        "description": "ensure table \"Category\" does not exist",
+        "sql": "SELECT (SELECT COUNT(*) FROM information_schema.TABLES WHERE TABLE_SCHEMA = DATABASE() AND TABLE_NAME = ?) = 0 AS result",
+        "params": [
+          "Category"
+        ],
+        "expectation": {
+          "expects": "absent",
+          "object": "table \"Category\""
+        }
+      }
+    ],
+    "execute": [
+      {
+        "description": "create table \"Category\"",
+        "sql": "CREATE TABLE `Category` (\n  `description` text NOT NULL,\n  `id` int NOT NULL AUTO_INCREMENT,\n  `name` varchar(191) NOT NULL,\n  PRIMARY KEY (`id`),\n  CONSTRAINT `Category_name_key` UNIQUE (`name`)\n)",
+        "params": []
+      }
+    ],
+    "postcheck": [
+      {
+        "description": "verify table \"Category\" exists",
+        "sql": "SELECT (SELECT COUNT(*) FROM information_schema.TABLES WHERE TABLE_SCHEMA = DATABASE() AND TABLE_NAME = ?) > 0 AS result",
+        "params": [
+          "Category"
+        ],
+        "expectation": {
+          "expects": "present",
+          "object": "table \"Category\""
+        }
+      }
+    ]
+  },
+  {
+    "id": "table.Challenge",
+    "label": "Create table Challenge",
+    "summary": "Creates table Challenge with its columns, primary key and unique constraints",
+    "operationClass": "additive",
+    "target": {
+      "id": "mysql",
+      "details": {
+        "objectType": "table",
+        "name": "Challenge"
+      }
+    },
+    "precheck": [
+      {
+        "description": "ensure table \"Challenge\" does not exist",
+        "sql": "SELECT (SELECT COUNT(*) FROM information_schema.TABLES WHERE TABLE_SCHEMA = DATABASE() AND TABLE_NAME = ?) = 0 AS result",
+        "params": [
+          "Challenge"
+        ],
+        "expectation": {
+          "expects": "absent",
+          "object": "table \"Challenge\""
+        }
+      }
+    ],
+    "execute": [
+      {
+        "description": "create table \"Challenge\"",
+        "sql": "CREATE TABLE `Challenge` (\n  `categoryId` int NOT NULL,\n  `createdAt` datetime(3) NOT NULL DEFAULT (CURRENT_TIMESTAMP(3)),\n  `description` text NOT NULL,\n  `difficulty` varchar(191) NOT NULL DEFAULT 'EASY',\n  `id` int NOT NULL AUTO_INCREMENT,\n  `isActive` tinyint(1) NOT NULL DEFAULT 1,\n  `points` int NOT NULL DEFAULT 100,\n  `title` varchar(191) NOT NULL,\n  PRIMARY KEY (`id`)\n)",
+        "params": []
+      }
+    ],
+    "postcheck": [
+      {
+        "description": "verify table \"Challenge\" exists",
+        "sql": "SELECT (SELECT COUNT(*) FROM information_schema.TABLES WHERE TABLE_SCHEMA = DATABASE() AND TABLE_NAME = ?) > 0 AS result",
+        "params": [
+          "Challenge"
+        ],
+        "expectation": {
+          "expects": "present",
+          "object": "table \"Challenge\""
+        }
+      }
+    ]
+  },
+  {
+    "id": "table.Competition",
+    "label": "Create table Competition",
+    "summary": "Creates table Competition with its columns, primary key and unique constraints",
+    "operationClass": "additive",
+    "target": {
+      "id": "mysql",
+      "details": {
+        "objectType": "table",
+        "name": "Competition"
+      }
+    },
+    "precheck": [
+      {
+        "description": "ensure table \"Competition\" does not exist",
+        "sql": "SELECT (SELECT COUNT(*) FROM information_schema.TABLES WHERE TABLE_SCHEMA = DATABASE() AND TABLE_NAME = ?) = 0 AS result",
+        "params": [
+          "Competition"
+        ],
+        "expectation": {
+          "expects": "absent",
+          "object": "table \"Competition\""
+        }
+      }
+    ],
+    "execute": [
+      {
+        "description": "create table \"Competition\"",
+        "sql": "CREATE TABLE `Competition` (\n  `createdAt` datetime(3) NOT NULL DEFAULT (CURRENT_TIMESTAMP(3)),\n  `description` varchar(191),\n  `endDate` datetime(3) NOT NULL,\n  `id` int NOT NULL AUTO_INCREMENT,\n  `startDate` datetime(3) NOT NULL,\n  `status` varchar(191) NOT NULL DEFAULT 'UPCOMING',\n  `title` varchar(191) NOT NULL,\n  PRIMARY KEY (`id`)\n)",
+        "params": []
+      }
+    ],
+    "postcheck": [
+      {
+        "description": "verify table \"Competition\" exists",
+        "sql": "SELECT (SELECT COUNT(*) FROM information_schema.TABLES WHERE TABLE_SCHEMA = DATABASE() AND TABLE_NAME = ?) > 0 AS result",
+        "params": [
+          "Competition"
+        ],
+        "expectation": {
+          "expects": "present",
+          "object": "table \"Competition\""
+        }
+      }
+    ]
+  },
+  {
+    "id": "table.Score",
+    "label": "Create table Score",
+    "summary": "Creates table Score with its columns, primary key and unique constraints",
+    "operationClass": "additive",
+    "target": {
+      "id": "mysql",
+      "details": {
+        "objectType": "table",
+        "name": "Score"
+      }
+    },
+    "precheck": [
+      {
+        "description": "ensure table \"Score\" does not exist",
+        "sql": "SELECT (SELECT COUNT(*) FROM information_schema.TABLES WHERE TABLE_SCHEMA = DATABASE() AND TABLE_NAME = ?) = 0 AS result",
+        "params": [
+          "Score"
+        ],
+        "expectation": {
+          "expects": "absent",
+          "object": "table \"Score\""
+        }
+      }
+    ],
+    "execute": [
+      {
+        "description": "create table \"Score\"",
+        "sql": "CREATE TABLE `Score` (\n  `competitionId` int NOT NULL,\n  `id` int NOT NULL AUTO_INCREMENT,\n  `points` int NOT NULL DEFAULT 0,\n  `updatedAt` datetime(3) NOT NULL,\n  `userId` int NOT NULL,\n  PRIMARY KEY (`id`),\n  CONSTRAINT `Score_userId_competitionId_key` UNIQUE (`userId`, `competitionId`)\n)",
+        "params": []
+      }
+    ],
+    "postcheck": [
+      {
+        "description": "verify table \"Score\" exists",
+        "sql": "SELECT (SELECT COUNT(*) FROM information_schema.TABLES WHERE TABLE_SCHEMA = DATABASE() AND TABLE_NAME = ?) > 0 AS result",
+        "params": [
+          "Score"
+        ],
+        "expectation": {
+          "expects": "present",
+          "object": "table \"Score\""
+        }
+      }
+    ]
+  },
+  {
+    "id": "table.Submission",
+    "label": "Create table Submission",
+    "summary": "Creates table Submission with its columns, primary key and unique constraints",
+    "operationClass": "additive",
+    "target": {
+      "id": "mysql",
+      "details": {
+        "objectType": "table",
+        "name": "Submission"
+      }
+    },
+    "precheck": [
+      {
+        "description": "ensure table \"Submission\" does not exist",
+        "sql": "SELECT (SELECT COUNT(*) FROM information_schema.TABLES WHERE TABLE_SCHEMA = DATABASE() AND TABLE_NAME = ?) = 0 AS result",
+        "params": [
+          "Submission"
+        ],
+        "expectation": {
+          "expects": "absent",
+          "object": "table \"Submission\""
+        }
+      }
+    ],
+    "execute": [
+      {
+        "description": "create table \"Submission\"",
+        "sql": "CREATE TABLE `Submission` (\n  `answer` text NOT NULL,\n  `challengeId` int NOT NULL,\n  `competitionId` int NOT NULL,\n  `id` int NOT NULL AUTO_INCREMENT,\n  `isCorrect` tinyint(1) NOT NULL DEFAULT 0,\n  `submittedAt` datetime(3) NOT NULL DEFAULT (CURRENT_TIMESTAMP(3)),\n  `userId` int NOT NULL,\n  PRIMARY KEY (`id`)\n)",
+        "params": []
+      }
+    ],
+    "postcheck": [
+      {
+        "description": "verify table \"Submission\" exists",
+        "sql": "SELECT (SELECT COUNT(*) FROM information_schema.TABLES WHERE TABLE_SCHEMA = DATABASE() AND TABLE_NAME = ?) > 0 AS result",
+        "params": [
+          "Submission"
+        ],
+        "expectation": {
+          "expects": "present",
+          "object": "table \"Submission\""
+        }
+      }
+    ]
+  },
+  {
+    "id": "table.User",
+    "label": "Create table User",
+    "summary": "Creates table User with its columns, primary key and unique constraints",
+    "operationClass": "additive",
+    "target": {
+      "id": "mysql",
+      "details": {
+        "objectType": "table",
+        "name": "User"
+      }
+    },
+    "precheck": [
+      {
+        "description": "ensure table \"User\" does not exist",
+        "sql": "SELECT (SELECT COUNT(*) FROM information_schema.TABLES WHERE TABLE_SCHEMA = DATABASE() AND TABLE_NAME = ?) = 0 AS result",
+        "params": [
+          "User"
+        ],
+        "expectation": {
+          "expects": "absent",
+          "object": "table \"User\""
+        }
+      }
+    ],
+    "execute": [
+      {
+        "description": "create table \"User\"",
+        "sql": "CREATE TABLE `User` (\n  `createdAt` datetime(3) NOT NULL DEFAULT (CURRENT_TIMESTAMP(3)),\n  `email` varchar(191) NOT NULL,\n  `id` int NOT NULL AUTO_INCREMENT,\n  `name` varchar(191),\n  `passwordHash` varchar(191) NOT NULL,\n  `role` varchar(191) NOT NULL DEFAULT 'STUDENT',\n  `updatedAt` datetime(3) NOT NULL,\n  `username` varchar(191),\n  PRIMARY KEY (`id`),\n  CONSTRAINT `User_email_key` UNIQUE (`email`),\n  CONSTRAINT `User_username_key` UNIQUE (`username`)\n)",
+        "params": []
+      }
+    ],
+    "postcheck": [
+      {
+        "description": "verify table \"User\" exists",
+        "sql": "SELECT (SELECT COUNT(*) FROM information_schema.TABLES WHERE TABLE_SCHEMA = DATABASE() AND TABLE_NAME = ?) > 0 AS result",
+        "params": [
+          "User"
+        ],
+        "expectation": {
+          "expects": "present",
+          "object": "table \"User\""
+        }
+      }
+    ]
+  },
+  {
+    "id": "index.Challenge.Challenge_categoryId_idx_15c304f2",
+    "label": "Create index Challenge_categoryId_idx_15c304f2 on Challenge",
+    "summary": "Creates index Challenge_categoryId_idx_15c304f2 on Challenge",
+    "operationClass": "additive",
+    "target": {
+      "id": "mysql",
+      "details": {
+        "objectType": "index",
+        "name": "Challenge_categoryId_idx_15c304f2",
+        "table": "Challenge"
+      }
+    },
+    "precheck": [
+      {
+        "description": "ensure index \"Challenge_categoryId_idx_15c304f2\" is missing",
+        "sql": "SELECT (SELECT COUNT(*) FROM information_schema.STATISTICS WHERE TABLE_SCHEMA = DATABASE() AND TABLE_NAME = ? AND INDEX_NAME = ?) = 0 AS result",
+        "params": [
+          "Challenge",
+          "Challenge_categoryId_idx_15c304f2"
+        ],
+        "expectation": {
+          "expects": "absent",
+          "object": "index \"Challenge_categoryId_idx_15c304f2\" on \"Challenge\""
+        }
+      }
+    ],
+    "execute": [
+      {
+        "description": "create index \"Challenge_categoryId_idx_15c304f2\"",
+        "sql": "CREATE INDEX `Challenge_categoryId_idx_15c304f2` ON `Challenge` (`categoryId`)"
+      }
+    ],
+    "postcheck": [
+      {
+        "description": "verify index \"Challenge_categoryId_idx_15c304f2\" exists",
+        "sql": "SELECT (SELECT COUNT(*) FROM information_schema.STATISTICS WHERE TABLE_SCHEMA = DATABASE() AND TABLE_NAME = ? AND INDEX_NAME = ?) > 0 AS result",
+        "params": [
+          "Challenge",
+          "Challenge_categoryId_idx_15c304f2"
+        ],
+        "expectation": {
+          "expects": "present",
+          "object": "index \"Challenge_categoryId_idx_15c304f2\" on \"Challenge\""
+        }
+      }
+    ]
+  },
+  {
+    "id": "index.Score.Score_competitionId_idx_53fccd3b",
+    "label": "Create index Score_competitionId_idx_53fccd3b on Score",
+    "summary": "Creates index Score_competitionId_idx_53fccd3b on Score",
+    "operationClass": "additive",
+    "target": {
+      "id": "mysql",
+      "details": {
+        "objectType": "index",
+        "name": "Score_competitionId_idx_53fccd3b",
+        "table": "Score"
+      }
+    },
+    "precheck": [
+      {
+        "description": "ensure index \"Score_competitionId_idx_53fccd3b\" is missing",
+        "sql": "SELECT (SELECT COUNT(*) FROM information_schema.STATISTICS WHERE TABLE_SCHEMA = DATABASE() AND TABLE_NAME = ? AND INDEX_NAME = ?) = 0 AS result",
+        "params": [
+          "Score",
+          "Score_competitionId_idx_53fccd3b"
+        ],
+        "expectation": {
+          "expects": "absent",
+          "object": "index \"Score_competitionId_idx_53fccd3b\" on \"Score\""
+        }
+      }
+    ],
+    "execute": [
+      {
+        "description": "create index \"Score_competitionId_idx_53fccd3b\"",
+        "sql": "CREATE INDEX `Score_competitionId_idx_53fccd3b` ON `Score` (`competitionId`)"
+      }
+    ],
+    "postcheck": [
+      {
+        "description": "verify index \"Score_competitionId_idx_53fccd3b\" exists",
+        "sql": "SELECT (SELECT COUNT(*) FROM information_schema.STATISTICS WHERE TABLE_SCHEMA = DATABASE() AND TABLE_NAME = ? AND INDEX_NAME = ?) > 0 AS result",
+        "params": [
+          "Score",
+          "Score_competitionId_idx_53fccd3b"
+        ],
+        "expectation": {
+          "expects": "present",
+          "object": "index \"Score_competitionId_idx_53fccd3b\" on \"Score\""
+        }
+      }
+    ]
+  },
+  {
+    "id": "index.Score.Score_userId_idx_a489d58a",
+    "label": "Create index Score_userId_idx_a489d58a on Score",
+    "summary": "Creates index Score_userId_idx_a489d58a on Score",
+    "operationClass": "additive",
+    "target": {
+      "id": "mysql",
+      "details": {
+        "objectType": "index",
+        "name": "Score_userId_idx_a489d58a",
+        "table": "Score"
+      }
+    },
+    "precheck": [
+      {
+        "description": "ensure index \"Score_userId_idx_a489d58a\" is missing",
+        "sql": "SELECT (SELECT COUNT(*) FROM information_schema.STATISTICS WHERE TABLE_SCHEMA = DATABASE() AND TABLE_NAME = ? AND INDEX_NAME = ?) = 0 AS result",
+        "params": [
+          "Score",
+          "Score_userId_idx_a489d58a"
+        ],
+        "expectation": {
+          "expects": "absent",
+          "object": "index \"Score_userId_idx_a489d58a\" on \"Score\""
+        }
+      }
+    ],
+    "execute": [
+      {
+        "description": "create index \"Score_userId_idx_a489d58a\"",
+        "sql": "CREATE INDEX `Score_userId_idx_a489d58a` ON `Score` (`userId`)"
+      }
+    ],
+    "postcheck": [
+      {
+        "description": "verify index \"Score_userId_idx_a489d58a\" exists",
+        "sql": "SELECT (SELECT COUNT(*) FROM information_schema.STATISTICS WHERE TABLE_SCHEMA = DATABASE() AND TABLE_NAME = ? AND INDEX_NAME = ?) > 0 AS result",
+        "params": [
+          "Score",
+          "Score_userId_idx_a489d58a"
+        ],
+        "expectation": {
+          "expects": "present",
+          "object": "index \"Score_userId_idx_a489d58a\" on \"Score\""
+        }
+      }
+    ]
+  },
+  {
+    "id": "index.Submission.Submission_challengeId_idx_73b8115d",
+    "label": "Create index Submission_challengeId_idx_73b8115d on Submission",
+    "summary": "Creates index Submission_challengeId_idx_73b8115d on Submission",
+    "operationClass": "additive",
+    "target": {
+      "id": "mysql",
+      "details": {
+        "objectType": "index",
+        "name": "Submission_challengeId_idx_73b8115d",
+        "table": "Submission"
+      }
+    },
+    "precheck": [
+      {
+        "description": "ensure index \"Submission_challengeId_idx_73b8115d\" is missing",
+        "sql": "SELECT (SELECT COUNT(*) FROM information_schema.STATISTICS WHERE TABLE_SCHEMA = DATABASE() AND TABLE_NAME = ? AND INDEX_NAME = ?) = 0 AS result",
+        "params": [
+          "Submission",
+          "Submission_challengeId_idx_73b8115d"
+        ],
+        "expectation": {
+          "expects": "absent",
+          "object": "index \"Submission_challengeId_idx_73b8115d\" on \"Submission\""
+        }
+      }
+    ],
+    "execute": [
+      {
+        "description": "create index \"Submission_challengeId_idx_73b8115d\"",
+        "sql": "CREATE INDEX `Submission_challengeId_idx_73b8115d` ON `Submission` (`challengeId`)"
+      }
+    ],
+    "postcheck": [
+      {
+        "description": "verify index \"Submission_challengeId_idx_73b8115d\" exists",
+        "sql": "SELECT (SELECT COUNT(*) FROM information_schema.STATISTICS WHERE TABLE_SCHEMA = DATABASE() AND TABLE_NAME = ? AND INDEX_NAME = ?) > 0 AS result",
+        "params": [
+          "Submission",
+          "Submission_challengeId_idx_73b8115d"
+        ],
+        "expectation": {
+          "expects": "present",
+          "object": "index \"Submission_challengeId_idx_73b8115d\" on \"Submission\""
+        }
+      }
+    ]
+  },
+  {
+    "id": "index.Submission.Submission_competitionId_idx_53fccd3b",
+    "label": "Create index Submission_competitionId_idx_53fccd3b on Submission",
+    "summary": "Creates index Submission_competitionId_idx_53fccd3b on Submission",
+    "operationClass": "additive",
+    "target": {
+      "id": "mysql",
+      "details": {
+        "objectType": "index",
+        "name": "Submission_competitionId_idx_53fccd3b",
+        "table": "Submission"
+      }
+    },
+    "precheck": [
+      {
+        "description": "ensure index \"Submission_competitionId_idx_53fccd3b\" is missing",
+        "sql": "SELECT (SELECT COUNT(*) FROM information_schema.STATISTICS WHERE TABLE_SCHEMA = DATABASE() AND TABLE_NAME = ? AND INDEX_NAME = ?) = 0 AS result",
+        "params": [
+          "Submission",
+          "Submission_competitionId_idx_53fccd3b"
+        ],
+        "expectation": {
+          "expects": "absent",
+          "object": "index \"Submission_competitionId_idx_53fccd3b\" on \"Submission\""
+        }
+      }
+    ],
+    "execute": [
+      {
+        "description": "create index \"Submission_competitionId_idx_53fccd3b\"",
+        "sql": "CREATE INDEX `Submission_competitionId_idx_53fccd3b` ON `Submission` (`competitionId`)"
+      }
+    ],
+    "postcheck": [
+      {
+        "description": "verify index \"Submission_competitionId_idx_53fccd3b\" exists",
+        "sql": "SELECT (SELECT COUNT(*) FROM information_schema.STATISTICS WHERE TABLE_SCHEMA = DATABASE() AND TABLE_NAME = ? AND INDEX_NAME = ?) > 0 AS result",
+        "params": [
+          "Submission",
+          "Submission_competitionId_idx_53fccd3b"
+        ],
+        "expectation": {
+          "expects": "present",
+          "object": "index \"Submission_competitionId_idx_53fccd3b\" on \"Submission\""
+        }
+      }
+    ]
+  },
+  {
+    "id": "index.Submission.Submission_userId_idx_a489d58a",
+    "label": "Create index Submission_userId_idx_a489d58a on Submission",
+    "summary": "Creates index Submission_userId_idx_a489d58a on Submission",
+    "operationClass": "additive",
+    "target": {
+      "id": "mysql",
+      "details": {
+        "objectType": "index",
+        "name": "Submission_userId_idx_a489d58a",
+        "table": "Submission"
+      }
+    },
+    "precheck": [
+      {
+        "description": "ensure index \"Submission_userId_idx_a489d58a\" is missing",
+        "sql": "SELECT (SELECT COUNT(*) FROM information_schema.STATISTICS WHERE TABLE_SCHEMA = DATABASE() AND TABLE_NAME = ? AND INDEX_NAME = ?) = 0 AS result",
+        "params": [
+          "Submission",
+          "Submission_userId_idx_a489d58a"
+        ],
+        "expectation": {
+          "expects": "absent",
+          "object": "index \"Submission_userId_idx_a489d58a\" on \"Submission\""
+        }
+      }
+    ],
+    "execute": [
+      {
+        "description": "create index \"Submission_userId_idx_a489d58a\"",
+        "sql": "CREATE INDEX `Submission_userId_idx_a489d58a` ON `Submission` (`userId`)"
+      }
+    ],
+    "postcheck": [
+      {
+        "description": "verify index \"Submission_userId_idx_a489d58a\" exists",
+        "sql": "SELECT (SELECT COUNT(*) FROM information_schema.STATISTICS WHERE TABLE_SCHEMA = DATABASE() AND TABLE_NAME = ? AND INDEX_NAME = ?) > 0 AS result",
+        "params": [
+          "Submission",
+          "Submission_userId_idx_a489d58a"
+        ],
+        "expectation": {
+          "expects": "present",
+          "object": "index \"Submission_userId_idx_a489d58a\" on \"Submission\""
+        }
+      }
+    ]
+  },
+  {
+    "id": "foreignKey.Challenge.Challenge_categoryId_fkey",
+    "label": "Add foreign key Challenge_categoryId_fkey on Challenge",
+    "summary": "Adds foreign key Challenge_categoryId_fkey on Challenge referencing Category",
+    "operationClass": "additive",
+    "target": {
+      "id": "mysql",
+      "details": {
+        "objectType": "foreignKey",
+        "name": "Challenge_categoryId_fkey",
+        "table": "Challenge"
+      }
+    },
+    "precheck": [
+      {
+        "description": "ensure foreign key \"Challenge_categoryId_fkey\" is missing",
+        "sql": "SELECT (SELECT COUNT(*) FROM information_schema.TABLE_CONSTRAINTS WHERE TABLE_SCHEMA = DATABASE() AND TABLE_NAME = ? AND CONSTRAINT_NAME = ? AND CONSTRAINT_TYPE = ?) = 0 AS result",
+        "params": [
+          "Challenge",
+          "Challenge_categoryId_fkey",
+          "FOREIGN KEY"
+        ],
+        "expectation": {
+          "expects": "absent",
+          "object": "foreign key \"Challenge_categoryId_fkey\" on \"Challenge\""
+        }
+      }
+    ],
+    "execute": [
+      {
+        "description": "add foreign key \"Challenge_categoryId_fkey\"",
+        "sql": "ALTER TABLE `Challenge` ADD CONSTRAINT `Challenge_categoryId_fkey` FOREIGN KEY (`categoryId`) REFERENCES `Category` (`id`)"
+      }
+    ],
+    "postcheck": [
+      {
+        "description": "verify foreign key \"Challenge_categoryId_fkey\" exists",
+        "sql": "SELECT (SELECT COUNT(*) FROM information_schema.TABLE_CONSTRAINTS WHERE TABLE_SCHEMA = DATABASE() AND TABLE_NAME = ? AND CONSTRAINT_NAME = ? AND CONSTRAINT_TYPE = ?) > 0 AS result",
+        "params": [
+          "Challenge",
+          "Challenge_categoryId_fkey",
+          "FOREIGN KEY"
+        ],
+        "expectation": {
+          "expects": "present",
+          "object": "foreign key \"Challenge_categoryId_fkey\" on \"Challenge\""
+        }
+      }
+    ]
+  },
+  {
+    "id": "foreignKey.Score.Score_competitionId_fkey",
+    "label": "Add foreign key Score_competitionId_fkey on Score",
+    "summary": "Adds foreign key Score_competitionId_fkey on Score referencing Competition",
+    "operationClass": "additive",
+    "target": {
+      "id": "mysql",
+      "details": {
+        "objectType": "foreignKey",
+        "name": "Score_competitionId_fkey",
+        "table": "Score"
+      }
+    },
+    "precheck": [
+      {
+        "description": "ensure foreign key \"Score_competitionId_fkey\" is missing",
+        "sql": "SELECT (SELECT COUNT(*) FROM information_schema.TABLE_CONSTRAINTS WHERE TABLE_SCHEMA = DATABASE() AND TABLE_NAME = ? AND CONSTRAINT_NAME = ? AND CONSTRAINT_TYPE = ?) = 0 AS result",
+        "params": [
+          "Score",
+          "Score_competitionId_fkey",
+          "FOREIGN KEY"
+        ],
+        "expectation": {
+          "expects": "absent",
+          "object": "foreign key \"Score_competitionId_fkey\" on \"Score\""
+        }
+      }
+    ],
+    "execute": [
+      {
+        "description": "add foreign key \"Score_competitionId_fkey\"",
+        "sql": "ALTER TABLE `Score` ADD CONSTRAINT `Score_competitionId_fkey` FOREIGN KEY (`competitionId`) REFERENCES `Competition` (`id`)"
+      }
+    ],
+    "postcheck": [
+      {
+        "description": "verify foreign key \"Score_competitionId_fkey\" exists",
+        "sql": "SELECT (SELECT COUNT(*) FROM information_schema.TABLE_CONSTRAINTS WHERE TABLE_SCHEMA = DATABASE() AND TABLE_NAME = ? AND CONSTRAINT_NAME = ? AND CONSTRAINT_TYPE = ?) > 0 AS result",
+        "params": [
+          "Score",
+          "Score_competitionId_fkey",
+          "FOREIGN KEY"
+        ],
+        "expectation": {
+          "expects": "present",
+          "object": "foreign key \"Score_competitionId_fkey\" on \"Score\""
+        }
+      }
+    ]
+  },
+  {
+    "id": "foreignKey.Score.Score_userId_fkey",
+    "label": "Add foreign key Score_userId_fkey on Score",
+    "summary": "Adds foreign key Score_userId_fkey on Score referencing User",
+    "operationClass": "additive",
+    "target": {
+      "id": "mysql",
+      "details": {
+        "objectType": "foreignKey",
+        "name": "Score_userId_fkey",
+        "table": "Score"
+      }
+    },
+    "precheck": [
+      {
+        "description": "ensure foreign key \"Score_userId_fkey\" is missing",
+        "sql": "SELECT (SELECT COUNT(*) FROM information_schema.TABLE_CONSTRAINTS WHERE TABLE_SCHEMA = DATABASE() AND TABLE_NAME = ? AND CONSTRAINT_NAME = ? AND CONSTRAINT_TYPE = ?) = 0 AS result",
+        "params": [
+          "Score",
+          "Score_userId_fkey",
+          "FOREIGN KEY"
+        ],
+        "expectation": {
+          "expects": "absent",
+          "object": "foreign key \"Score_userId_fkey\" on \"Score\""
+        }
+      }
+    ],
+    "execute": [
+      {
+        "description": "add foreign key \"Score_userId_fkey\"",
+        "sql": "ALTER TABLE `Score` ADD CONSTRAINT `Score_userId_fkey` FOREIGN KEY (`userId`) REFERENCES `User` (`id`)"
+      }
+    ],
+    "postcheck": [
+      {
+        "description": "verify foreign key \"Score_userId_fkey\" exists",
+        "sql": "SELECT (SELECT COUNT(*) FROM information_schema.TABLE_CONSTRAINTS WHERE TABLE_SCHEMA = DATABASE() AND TABLE_NAME = ? AND CONSTRAINT_NAME = ? AND CONSTRAINT_TYPE = ?) > 0 AS result",
+        "params": [
+          "Score",
+          "Score_userId_fkey",
+          "FOREIGN KEY"
+        ],
+        "expectation": {
+          "expects": "present",
+          "object": "foreign key \"Score_userId_fkey\" on \"Score\""
+        }
+      }
+    ]
+  },
+  {
+    "id": "foreignKey.Submission.Submission_challengeId_fkey",
+    "label": "Add foreign key Submission_challengeId_fkey on Submission",
+    "summary": "Adds foreign key Submission_challengeId_fkey on Submission referencing Challenge",
+    "operationClass": "additive",
+    "target": {
+      "id": "mysql",
+      "details": {
+        "objectType": "foreignKey",
+        "name": "Submission_challengeId_fkey",
+        "table": "Submission"
+      }
+    },
+    "precheck": [
+      {
+        "description": "ensure foreign key \"Submission_challengeId_fkey\" is missing",
+        "sql": "SELECT (SELECT COUNT(*) FROM information_schema.TABLE_CONSTRAINTS WHERE TABLE_SCHEMA = DATABASE() AND TABLE_NAME = ? AND CONSTRAINT_NAME = ? AND CONSTRAINT_TYPE = ?) = 0 AS result",
+        "params": [
+          "Submission",
+          "Submission_challengeId_fkey",
+          "FOREIGN KEY"
+        ],
+        "expectation": {
+          "expects": "absent",
+          "object": "foreign key \"Submission_challengeId_fkey\" on \"Submission\""
+        }
+      }
+    ],
+    "execute": [
+      {
+        "description": "add foreign key \"Submission_challengeId_fkey\"",
+        "sql": "ALTER TABLE `Submission` ADD CONSTRAINT `Submission_challengeId_fkey` FOREIGN KEY (`challengeId`) REFERENCES `Challenge` (`id`)"
+      }
+    ],
+    "postcheck": [
+      {
+        "description": "verify foreign key \"Submission_challengeId_fkey\" exists",
+        "sql": "SELECT (SELECT COUNT(*) FROM information_schema.TABLE_CONSTRAINTS WHERE TABLE_SCHEMA = DATABASE() AND TABLE_NAME = ? AND CONSTRAINT_NAME = ? AND CONSTRAINT_TYPE = ?) > 0 AS result",
+        "params": [
+          "Submission",
+          "Submission_challengeId_fkey",
+          "FOREIGN KEY"
+        ],
+        "expectation": {
+          "expects": "present",
+          "object": "foreign key \"Submission_challengeId_fkey\" on \"Submission\""
+        }
+      }
+    ]
+  },
+  {
+    "id": "foreignKey.Submission.Submission_competitionId_fkey",
+    "label": "Add foreign key Submission_competitionId_fkey on Submission",
+    "summary": "Adds foreign key Submission_competitionId_fkey on Submission referencing Competition",
+    "operationClass": "additive",
+    "target": {
+      "id": "mysql",
+      "details": {
+        "objectType": "foreignKey",
+        "name": "Submission_competitionId_fkey",
+        "table": "Submission"
+      }
+    },
+    "precheck": [
+      {
+        "description": "ensure foreign key \"Submission_competitionId_fkey\" is missing",
+        "sql": "SELECT (SELECT COUNT(*) FROM information_schema.TABLE_CONSTRAINTS WHERE TABLE_SCHEMA = DATABASE() AND TABLE_NAME = ? AND CONSTRAINT_NAME = ? AND CONSTRAINT_TYPE = ?) = 0 AS result",
+        "params": [
+          "Submission",
+          "Submission_competitionId_fkey",
+          "FOREIGN KEY"
+        ],
+        "expectation": {
+          "expects": "absent",
+          "object": "foreign key \"Submission_competitionId_fkey\" on \"Submission\""
+        }
+      }
+    ],
+    "execute": [
+      {
+        "description": "add foreign key \"Submission_competitionId_fkey\"",
+        "sql": "ALTER TABLE `Submission` ADD CONSTRAINT `Submission_competitionId_fkey` FOREIGN KEY (`competitionId`) REFERENCES `Competition` (`id`)"
+      }
+    ],
+    "postcheck": [
+      {
+        "description": "verify foreign key \"Submission_competitionId_fkey\" exists",
+        "sql": "SELECT (SELECT COUNT(*) FROM information_schema.TABLE_CONSTRAINTS WHERE TABLE_SCHEMA = DATABASE() AND TABLE_NAME = ? AND CONSTRAINT_NAME = ? AND CONSTRAINT_TYPE = ?) > 0 AS result",
+        "params": [
+          "Submission",
+          "Submission_competitionId_fkey",
+          "FOREIGN KEY"
+        ],
+        "expectation": {
+          "expects": "present",
+          "object": "foreign key \"Submission_competitionId_fkey\" on \"Submission\""
+        }
+      }
+    ]
+  },
+  {
+    "id": "foreignKey.Submission.Submission_userId_fkey",
+    "label": "Add foreign key Submission_userId_fkey on Submission",
+    "summary": "Adds foreign key Submission_userId_fkey on Submission referencing User",
+    "operationClass": "additive",
+    "target": {
+      "id": "mysql",
+      "details": {
+        "objectType": "foreignKey",
+        "name": "Submission_userId_fkey",
+        "table": "Submission"
+      }
+    },
+    "precheck": [
+      {
+        "description": "ensure foreign key \"Submission_userId_fkey\" is missing",
+        "sql": "SELECT (SELECT COUNT(*) FROM information_schema.TABLE_CONSTRAINTS WHERE TABLE_SCHEMA = DATABASE() AND TABLE_NAME = ? AND CONSTRAINT_NAME = ? AND CONSTRAINT_TYPE = ?) = 0 AS result",
+        "params": [
+          "Submission",
+          "Submission_userId_fkey",
+          "FOREIGN KEY"
+        ],
+        "expectation": {
+          "expects": "absent",
+          "object": "foreign key \"Submission_userId_fkey\" on \"Submission\""
+        }
+      }
+    ],
+    "execute": [
+      {
+        "description": "add foreign key \"Submission_userId_fkey\"",
+        "sql": "ALTER TABLE `Submission` ADD CONSTRAINT `Submission_userId_fkey` FOREIGN KEY (`userId`) REFERENCES `User` (`id`)"
+      }
+    ],
+    "postcheck": [
+      {
+        "description": "verify foreign key \"Submission_userId_fkey\" exists",
+        "sql": "SELECT (SELECT COUNT(*) FROM information_schema.TABLE_CONSTRAINTS WHERE TABLE_SCHEMA = DATABASE() AND TABLE_NAME = ? AND CONSTRAINT_NAME = ? AND CONSTRAINT_TYPE = ?) > 0 AS result",
+        "params": [
+          "Submission",
+          "Submission_userId_fkey",
+          "FOREIGN KEY"
+        ],
+        "expectation": {
+          "expects": "present",
+          "object": "foreign key \"Submission_userId_fkey\" on \"Submission\""
+        }
+      }
+    ]
+  }
+]

@@ -1,0 +1,64 @@
+
+import { NextResponse } from "next/server";
+import { hash } from "bcryptjs";
+import { db } from "@/prisma/db";
+
+export async function POST(request: Request) {
+  try {
+    const body = await request.json();
+
+    const name =
+      typeof body.name === "string" ? body.name.trim() : "";
+
+    const email =
+      typeof body.email === "string"
+        ? body.email.trim().toLowerCase()
+        : "";
+
+    const password =
+      typeof body.password === "string" ? body.password : "";
+
+    if (!name || !email || !password) {
+      return NextResponse.json(
+        { message: "All fields are required." },
+        { status: 400 },
+      );
+    }
+
+    if (password.length < 8) {
+      return NextResponse.json(
+        { message: "Password must be at least 8 characters." },
+        { status: 400 },
+      );
+    }
+
+    const existingUser = await db.orm.User
+      .whereUnique({ email })
+      .first();
+
+    if (existingUser) {
+      return NextResponse.json(
+        { message: "This email is already registered." },
+        { status: 409 },
+      );
+    }
+
+    const passwordHash = await hash(password, 12);
+
+    await db.orm.User.create({
+      name,
+      email,
+      passwordHash,
+    });
+
+    return NextResponse.json(
+      { message: "Account created successfully." },
+      { status: 201 },
+    );
+  } catch {
+    return NextResponse.json(
+      { message: "Something went wrong. Please try again." },
+      { status: 500 },
+    );
+  }
+}

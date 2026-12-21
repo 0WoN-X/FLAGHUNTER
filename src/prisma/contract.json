@@ -38,11 +38,8 @@
               "description": {
                 "nullable": true,
                 "type": {
-                  "codecId": "sql/varchar@1",
-                  "kind": "scalar",
-                  "typeParams": {
-                    "length": 191
-                  }
+                  "codecId": "mysql/text@1",
+                  "kind": "scalar"
                 }
               },
               "id": {
@@ -118,11 +115,8 @@
               "description": {
                 "nullable": false,
                 "type": {
-                  "codecId": "sql/varchar@1",
-                  "kind": "scalar",
-                  "typeParams": {
-                    "length": 191
-                  }
+                  "codecId": "mysql/text@1",
+                  "kind": "scalar"
                 }
               },
               "difficulty": {
@@ -463,11 +457,8 @@
               "answer": {
                 "nullable": false,
                 "type": {
-                  "codecId": "sql/varchar@1",
-                  "kind": "scalar",
-                  "typeParams": {
-                    "length": 191
-                  }
+                  "codecId": "mysql/text@1",
+                  "kind": "scalar"
                 }
               },
               "challengeId": {
@@ -633,7 +624,7 @@
                   }
                 }
               },
-              "password": {
+              "passwordHash": {
                 "nullable": false,
                 "type": {
                   "codecId": "sql/varchar@1",
@@ -720,8 +711,8 @@
                 "name": {
                   "column": "name"
                 },
-                "password": {
-                  "column": "password"
+                "passwordHash": {
+                  "column": "passwordHash"
                 },
                 "role": {
                   "column": "role"
@@ -749,12 +740,9 @@
             "Category": {
               "columns": {
                 "description": {
-                  "codecId": "sql/varchar@1",
-                  "dataType": "mysql/varchar",
-                  "nullable": true,
-                  "typeParams": {
-                    "length": 191
-                  }
+                  "codecId": "mysql/text@1",
+                  "dataType": "mysql/text",
+                  "nullable": true
                 },
                 "id": {
                   "codecId": "mysql/int@1",
@@ -809,12 +797,9 @@
                   }
                 },
                 "description": {
-                  "codecId": "sql/varchar@1",
-                  "dataType": "mysql/varchar",
-                  "nullable": false,
-                  "typeParams": {
-                    "length": 191
-                  }
+                  "codecId": "mysql/text@1",
+                  "dataType": "mysql/text",
+                  "nullable": false
                 },
                 "difficulty": {
                   "codecId": "sql/varchar@1",
@@ -1093,12 +1078,9 @@
             "Submission": {
               "columns": {
                 "answer": {
-                  "codecId": "sql/varchar@1",
-                  "dataType": "mysql/varchar",
-                  "nullable": false,
-                  "typeParams": {
-                    "length": 191
-                  }
+                  "codecId": "mysql/text@1",
+                  "dataType": "mysql/text",
+                  "nullable": false
                 },
                 "challengeId": {
                   "codecId": "mysql/int@1",
@@ -1277,7 +1259,7 @@
                     "length": 191
                   }
                 },
-                "password": {
+                "passwordHash": {
                   "codecId": "sql/varchar@1",
                   "dataType": "mysql/varchar",
                   "nullable": false,
@@ -1339,7 +1321,7 @@
         "id": "unbound"
       }
     },
-    "storageHash": "a3db1b72f7b3170a82a4a77bc29e8be47a32372fec001ed83fd7d4fd49d9aef1"
+    "storageHash": "a92212a006ac2b753fc5e91ce43079393f50fffdaa084936712fd0e88d650c11"
   },
   "execution": {
     "executionHash": "88e499b56f27aaa172ef16085670b127b73ec9aa966fd9c7d1b24d1211e14413",

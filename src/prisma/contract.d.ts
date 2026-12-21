@@ -17,7 +17,7 @@ import type {
 } from '@prisma/orm-mysql/contract-types';
 
 export type StorageHash =
-  StorageHashBase<'a3db1b72f7b3170a82a4a77bc29e8be47a32372fec001ed83fd7d4fd49d9aef1'>;
+  StorageHashBase<'a92212a006ac2b753fc5e91ce43079393f50fffdaa084936712fd0e88d650c11'>;
 export type ExecutionHash =
   ExecutionHashBase<'88e499b56f27aaa172ef16085670b127b73ec9aa966fd9c7d1b24d1211e14413'>;
 export type ProfileHash =
@@ -293,7 +293,7 @@ export namespace Models {
     email: FieldOutputTypes['unbound']['User']['email'];
     id: FieldOutputTypes['unbound']['User']['id'];
     name: FieldOutputTypes['unbound']['User']['name'];
-    password: FieldOutputTypes['unbound']['User']['password'];
+    passwordHash: FieldOutputTypes['unbound']['User']['passwordHash'];
     role: FieldOutputTypes['unbound']['User']['role'];
     updatedAt: FieldOutputTypes['unbound']['User']['updatedAt'];
     username: FieldOutputTypes['unbound']['User']['username'];
@@ -333,10 +333,9 @@ type ContractBase = Omit<
             readonly Category: {
               columns: {
                 readonly description: {
-                  readonly dataType: 'mysql/varchar';
-                  readonly codecId: 'sql/varchar@1';
+                  readonly dataType: 'mysql/text';
+                  readonly codecId: 'mysql/text@1';
                   readonly nullable: true;
-                  readonly typeParams: { readonly length: 191 };
                   readonly many: false;
                 };
                 readonly id: {
@@ -379,10 +378,9 @@ type ContractBase = Omit<
                   readonly many: false;
                 };
                 readonly description: {
-                  readonly dataType: 'mysql/varchar';
-                  readonly codecId: 'sql/varchar@1';
+                  readonly dataType: 'mysql/text';
+                  readonly codecId: 'mysql/text@1';
                   readonly nullable: false;
-                  readonly typeParams: { readonly length: 191 };
                   readonly many: false;
                 };
                 readonly difficulty: {
@@ -612,10 +610,9 @@ type ContractBase = Omit<
             readonly Submission: {
               columns: {
                 readonly answer: {
-                  readonly dataType: 'mysql/varchar';
-                  readonly codecId: 'sql/varchar@1';
+                  readonly dataType: 'mysql/text';
+                  readonly codecId: 'mysql/text@1';
                   readonly nullable: false;
-                  readonly typeParams: { readonly length: 191 };
                   readonly many: false;
                 };
                 readonly challengeId: {
@@ -760,7 +757,7 @@ type ContractBase = Omit<
                   readonly typeParams: { readonly length: 191 };
                   readonly many: false;
                 };
-                readonly password: {
+                readonly passwordHash: {
                   readonly dataType: 'mysql/varchar';
                   readonly codecId: 'sql/varchar@1';
                   readonly nullable: false;
@@ -836,11 +833,7 @@ type ContractBase = Omit<
             readonly fields: {
               readonly description: {
                 readonly nullable: true;
-                readonly type: {
-                  readonly kind: 'scalar';
-                  readonly codecId: 'sql/varchar@1';
-                  readonly typeParams: { readonly length: 191 };
-                };
+                readonly type: { readonly kind: 'scalar'; readonly codecId: 'mysql/text@1' };
               };
               readonly id: {
                 readonly nullable: false;
@@ -894,11 +887,7 @@ type ContractBase = Omit<
               };
               readonly description: {
                 readonly nullable: false;
-                readonly type: {
-                  readonly kind: 'scalar';
-                  readonly codecId: 'sql/varchar@1';
-                  readonly typeParams: { readonly length: 191 };
-                };
+                readonly type: { readonly kind: 'scalar'; readonly codecId: 'mysql/text@1' };
               };
               readonly difficulty: {
                 readonly nullable: false;
@@ -1131,11 +1120,7 @@ type ContractBase = Omit<
             readonly fields: {
               readonly answer: {
                 readonly nullable: false;
-                readonly type: {
-                  readonly kind: 'scalar';
-                  readonly codecId: 'sql/varchar@1';
-                  readonly typeParams: { readonly length: 191 };
-                };
+                readonly type: { readonly kind: 'scalar'; readonly codecId: 'mysql/text@1' };
               };
               readonly challengeId: {
                 readonly nullable: false;
@@ -1248,7 +1233,7 @@ type ContractBase = Omit<
                   readonly typeParams: { readonly length: 191 };
                 };
               };
-              readonly password: {
+              readonly passwordHash: {
                 readonly nullable: false;
                 readonly type: {
                   readonly kind: 'scalar';
@@ -1313,7 +1298,7 @@ type ContractBase = Omit<
                 readonly email: { readonly column: 'email' };
                 readonly id: { readonly column: 'id' };
                 readonly name: { readonly column: 'name' };
-                readonly password: { readonly column: 'password' };
+                readonly passwordHash: { readonly column: 'passwordHash' };
                 readonly role: { readonly column: 'role' };
                 readonly updatedAt: { readonly column: 'updatedAt' };
                 readonly username: { readonly column: 'username' };

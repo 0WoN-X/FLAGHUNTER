@@ -1,144 +1,171 @@
 
-export default function Home() {
+import Link from "next/link";
+import { Suspense } from "react";
+import { connection } from "next/server";
+import { auth, signOut } from "@/auth";
+
+async function AuthNavigation() {
+  await connection();
+  const session = await auth();
+
   return (
-    <main className="min-h-screen bg-[#080D1A] text-white">
+    <div className="flex items-center gap-3">
+      {session?.user ? (
+        <>
+          <span className="text-sm text-gray-300">
+            Welcome, {session.user.name || session.user.email}
+          </span>
 
-      {/* Navigation */}
-      <nav className="flex items-center justify-between px-8 py-6 border-b border-white/10">
+          <Link
+            href="/dashboard"
+            className="rounded-lg bg-cyan-500 px-4 py-2 font-semibold text-black transition hover:bg-cyan-400"
+          >
+            Dashboard
+          </Link>
 
-        <h1 className="text-2xl font-bold text-cyan-400">
-          CyberArena
-        </h1>
-
-        <div className="hidden md:flex gap-8 text-gray-300">
-          <a href="#" className="hover:text-cyan-400">Home</a>
-          <a href="#competitions" className="hover:text-cyan-400">Competitions</a>
-          <a href="#categories" className="hover:text-cyan-400">Categories</a>
-        </div>
-
-        <div className="flex gap-3">
-          <a
+          <form
+            action={async () => {
+              "use server";
+              await signOut({ redirectTo: "/login" });
+            }}
+          >
+            <button
+              type="submit"
+              className="rounded-lg border border-gray-600 px-4 py-2 text-white transition hover:bg-gray-800"
+            >
+              Logout
+            </button>
+          </form>
+        </>
+      ) : (
+        <>
+          <Link
             href="/login"
-            className="px-4 py-2 rounded-lg border border-cyan-400 text-cyan-400"
+            className="rounded-lg border border-gray-600 px-4 py-2 text-white transition hover:bg-gray-800"
           >
             Login
-          </a>
+          </Link>
 
-          <a
+          <Link
             href="/register"
-            className="px-4 py-2 rounded-lg bg-cyan-500 text-black font-semibold"
+            className="rounded-lg bg-cyan-500 px-4 py-2 font-semibold text-black transition hover:bg-cyan-400"
           >
             Join Now
-          </a>
-        </div>
+          </Link>
+        </>
+      )}
+    </div>
+  );
+}
 
+async function AuthHeroActions() {
+  await connection();
+  const session = await auth();
+  const destination = session?.user ? "/dashboard" : "/register";
+
+  return (
+    <div className="mt-8 flex flex-wrap gap-4">
+      <Link
+        href={destination}
+        className="rounded-lg bg-cyan-500 px-6 py-3 font-bold text-black transition hover:bg-cyan-400"
+      >
+        Get Started
+      </Link>
+
+      <Link
+        href={destination}
+        className="rounded-lg border border-gray-600 px-6 py-3 font-semibold text-white transition hover:bg-gray-800"
+      >
+        Create Your Account
+      </Link>
+    </div>
+  );
+}
+
+function HomePage() {
+  return (
+    <main className="min-h-screen bg-[#080d1a] text-white">
+      <nav className="mx-auto flex max-w-7xl items-center justify-between px-6 py-6">
+        <Link href="/" className="text-2xl font-extrabold tracking-wide">
+          <span className="text-cyan-400">Cyber</span>Arena
+        </Link>
+
+        <Suspense
+          fallback={
+            <div className="flex gap-3">
+              <div className="h-10 w-20 animate-pulse rounded-lg bg-gray-800" />
+              <div className="h-10 w-24 animate-pulse rounded-lg bg-gray-800" />
+            </div>
+          }
+        >
+          <AuthNavigation />
+        </Suspense>
       </nav>
 
-      {/* Hero Section */}
-      <section className="px-8 py-28 text-center">
-
-        <p className="text-cyan-400 font-semibold tracking-widest mb-5">
-          THE CYBERSECURITY ARENA
+      <section className="mx-auto flex max-w-7xl flex-col items-center px-6 py-24 text-center">
+        <p className="mb-5 rounded-full border border-cyan-500/30 bg-cyan-500/10 px-4 py-2 text-sm font-medium text-cyan-300">
+          Learn • Practice • Compete
         </p>
 
-        <h2 className="text-4xl md:text-6xl font-bold max-w-4xl mx-auto leading-tight">
-          Challenge Your Skills.
-          <span className="text-cyan-400"> Secure The Future.</span>
-        </h2>
+        <h1 className="max-w-4xl text-4xl font-extrabold leading-tight md:text-6xl">
+          Enter the World of{" "}
+          <span className="text-cyan-400">CyberArena</span>
+        </h1>
 
-        <p className="text-gray-400 max-w-2xl mx-auto mt-7 text-lg">
-          Join cybersecurity competitions, solve technical challenges,
-          and prove your skills in a competitive learning environment.
+        <p className="mt-6 max-w-2xl text-lg leading-8 text-gray-400">
+          Improve your cybersecurity skills, solve challenges, compete with
+          others, and become a better cybersecurity learner.
         </p>
 
-        <div className="flex justify-center gap-4 mt-10">
-
-          <a
-            href="/register"
-            className="bg-cyan-500 text-black font-bold px-7 py-3 rounded-lg hover:bg-cyan-400"
-          >
-            Get Started
-          </a>
-
-          <a
-            href="#competitions"
-            className="border border-white/20 px-7 py-3 rounded-lg hover:border-cyan-400"
-          >
-            Explore Challenges
-          </a>
-
-        </div>
-
-      </section>
-
-      {/* Categories */}
-      <section id="categories" className="px-8 py-16 max-w-6xl mx-auto">
-
-        <h2 className="text-3xl font-bold text-center mb-4">
-          Explore Categories
-        </h2>
-
-        <p className="text-gray-400 text-center mb-12">
-          Choose your cybersecurity specialization.
-        </p>
-
-        <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-6">
-
-          {[
-            "Web Security",
-            "Digital Forensics",
-            "Cryptography",
-            "Network Security",
-            "Reverse Engineering",
-          ].map((category) => (
-
-            <div
-              key={category}
-              className="p-7 rounded-xl border border-white/10 bg-[#101827] hover:border-cyan-400 transition"
-            >
-              <h3 className="text-xl font-bold text-cyan-400 mb-3">
-                {category}
-              </h3>
-
-              <p className="text-gray-400">
-                Test your knowledge and improve your cybersecurity skills.
-              </p>
+        <Suspense
+          fallback={
+            <div className="mt-8 flex gap-4">
+              <div className="h-12 w-36 animate-pulse rounded-lg bg-gray-800" />
+              <div className="h-12 w-44 animate-pulse rounded-lg bg-gray-800" />
             </div>
+          }
+        >
+          <AuthHeroActions />
+        </Suspense>
+      </section>
 
-          ))}
-
+      <section className="mx-auto grid max-w-7xl gap-6 px-6 pb-24 md:grid-cols-3">
+        <div className="rounded-2xl border border-gray-800 bg-[#101827] p-7">
+          <h2 className="mb-3 text-xl font-bold text-cyan-400">
+            Learn
+          </h2>
+          <p className="leading-7 text-gray-400">
+            Discover cybersecurity concepts and develop your technical
+            knowledge step by step.
+          </p>
         </div>
 
+        <div className="rounded-2xl border border-gray-800 bg-[#101827] p-7">
+          <h2 className="mb-3 text-xl font-bold text-cyan-400">
+            Practice
+          </h2>
+          <p className="leading-7 text-gray-400">
+            Practice your skills through interactive cybersecurity challenges.
+          </p>
+        </div>
+
+        <div className="rounded-2xl border border-gray-800 bg-[#101827] p-7">
+          <h2 className="mb-3 text-xl font-bold text-cyan-400">
+            Compete
+          </h2>
+          <p className="leading-7 text-gray-400">
+            Take part in competitions and track your learning progress.
+          </p>
+        </div>
       </section>
 
-      {/* Competitions */}
-      <section
-        id="competitions"
-        className="text-center py-20 border-t border-white/10"
-      >
-
-        <h2 className="text-3xl font-bold">
-          Ready to Enter the Arena?
-        </h2>
-
-        <p className="text-gray-400 mt-4">
-          Start learning, compete, and climb the leaderboard.
-        </p>
-
-        <a
-          href="/register"
-          className="inline-block mt-8 bg-cyan-500 text-black font-bold px-8 py-3 rounded-lg"
-        >
-          Create Your Account
-        </a>
-
-      </section>
-
-      {/* Footer */}
-      <footer className="text-center py-7 border-t border-white/10 text-gray-500">
+      <footer className="border-t border-gray-800 px-6 py-8 text-center text-sm text-gray-500">
         © 2026 CyberArena. All rights reserved.
       </footer>
-
     </main>
   );
+}
+
+export default function Home() {
+  return <HomePage />;
 }
