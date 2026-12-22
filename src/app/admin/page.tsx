@@ -1,8 +1,10 @@
+
 import Link from "next/link";
 import { redirect } from "next/navigation";
 import { auth } from "@/auth";
 import { db } from "@/prisma/db";
 import ChallengeToggle from "./challenge-toggle";
+import UserToggle from "./user-toggle";
 
 export const instant = false;
 
@@ -19,20 +21,22 @@ export default async function AdminPage() {
     .where({ id: userId })
     .first();
 
-  if (!user || user.role !== "ADMIN") {
+  if (!user || user.role !== "ADMIN" || !user.isActive) {
     redirect("/dashboard");
   }
 
-  const [users, challenges, solves, competitions] =
-    await Promise.all([
-      db.orm.User.all(),
-      db.orm.Challenge.all(),
-      db.orm.Solve.all(),
-      db.orm.Competition.all(),
-    ]);
+  const [users, challenges, solves] = await Promise.all([
+    db.orm.User.all(),
+    db.orm.Challenge.all(),
+    db.orm.Solve.all(),
+  ]);
 
   const activeChallenges = challenges.filter(
     (challenge) => challenge.isActive
+  ).length;
+
+  const activeUsers = users.filter(
+    (platformUser) => platformUser.isActive
   ).length;
 
   const userStats = users
@@ -53,6 +57,7 @@ export default async function AdminPage() {
           platformUser.name ||
           "Cyber Learner",
         role: platformUser.role,
+        isActive: platformUser.isActive,
         solved: userSolves.length,
         points,
       };
@@ -87,12 +92,15 @@ export default async function AdminPage() {
         </section>
 
         {/* Platform Statistics */}
-        <section className="grid gap-5 sm:grid-cols-2 lg:grid-cols-4">
+        <section className="grid gap-5 sm:grid-cols-2 lg:grid-cols-3">
 
           <div className="rounded-2xl border border-gray-800 bg-[#101827] p-6">
             <p className="text-sm text-gray-400">Total Users</p>
             <p className="mt-3 text-3xl font-extrabold text-cyan-400">
               {users.length}
+            </p>
+            <p className="mt-2 text-xs text-gray-500">
+              {activeUsers} active
             </p>
           </div>
 
@@ -113,16 +121,9 @@ export default async function AdminPage() {
             </p>
           </div>
 
-          <div className="rounded-2xl border border-gray-800 bg-[#101827] p-6">
-            <p className="text-sm text-gray-400">Competitions</p>
-            <p className="mt-3 text-3xl font-extrabold text-purple-400">
-              {competitions.length}
-            </p>
-          </div>
-
         </section>
 
-        {/* User Management Overview */}
+        {/* User Management */}
         <section className="mt-10 overflow-hidden rounded-2xl border border-gray-800 bg-[#101827]">
 
           <div className="border-b border-gray-800 p-6">
@@ -131,7 +132,7 @@ export default async function AdminPage() {
             </h2>
 
             <p className="mt-2 text-sm text-gray-400">
-              Registered users and their platform performance.
+              Manage accounts, roles and user performance.
             </p>
           </div>
 
@@ -146,8 +147,10 @@ export default async function AdminPage() {
                   <tr>
                     <th className="px-5 py-4">User</th>
                     <th className="px-5 py-4">Role</th>
+                    <th className="px-5 py-4">Status</th>
                     <th className="px-5 py-4 text-center">Solved</th>
                     <th className="px-5 py-4 text-right">Points</th>
+                    <th className="px-5 py-4">Actions</th>
                   </tr>
                 </thead>
 
@@ -173,12 +176,32 @@ export default async function AdminPage() {
                         </span>
                       </td>
 
+                      <td className="px-5 py-4">
+                        {platformUser.isActive ? (
+                          <span className="text-green-400">
+                            Active
+                          </span>
+                        ) : (
+                          <span className="text-red-400">
+                            Inactive
+                          </span>
+                        )}
+                      </td>
+
                       <td className="px-5 py-4 text-center text-gray-300">
                         {platformUser.solved}
                       </td>
 
                       <td className="px-5 py-4 text-right font-bold text-yellow-400">
                         {platformUser.points}
+                      </td>
+
+                      <td className="px-5 py-4">
+                        <UserToggle
+                          userId={platformUser.id}
+                          initialActive={platformUser.isActive}
+                          isSelf={platformUser.id === userId}
+                        />
                       </td>
                     </tr>
                   ))}
@@ -188,7 +211,7 @@ export default async function AdminPage() {
           )}
         </section>
 
-        {/* Challenge Management Overview */}
+        {/* Challenge Management */}
         <section className="mt-10 overflow-hidden rounded-2xl border border-gray-800 bg-[#101827]">
 
           <div className="border-b border-gray-800 p-6">
@@ -247,6 +270,7 @@ export default async function AdminPage() {
                           </span>
                         )}
                       </td>
+
                       <td className="px-5 py-4">
                         <ChallengeToggle
                           challengeId={challenge.id}

@@ -42,7 +42,7 @@ export const { handlers, signIn, signOut, auth } = NextAuth({
           .whereUnique({ email })
           .first();
 
-        if (!user) {
+        if (!user || !user.isActive) {
           return null;
         }
 

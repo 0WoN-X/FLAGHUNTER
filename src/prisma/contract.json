@@ -985,6 +985,13 @@
                   "kind": "scalar"
                 }
               },
+              "isActive": {
+                "nullable": false,
+                "type": {
+                  "codecId": "mysql/boolean@1",
+                  "kind": "scalar"
+                }
+              },
               "name": {
                 "nullable": true,
                 "type": {
@@ -1108,6 +1115,9 @@
                 },
                 "id": {
                   "column": "id"
+                },
+                "isActive": {
+                  "column": "isActive"
                 },
                 "name": {
                   "column": "name"
@@ -1988,6 +1998,15 @@
                   },
                   "nullable": false
                 },
+                "isActive": {
+                  "codecId": "mysql/boolean@1",
+                  "dataType": "mysql/boolean",
+                  "default": {
+                    "kind": "literal",
+                    "value": true
+                  },
+                  "nullable": false
+                },
                 "name": {
                   "codecId": "sql/varchar@1",
                   "dataType": "mysql/varchar",
@@ -2058,7 +2077,7 @@
         "id": "unbound"
       }
     },
-    "storageHash": "0eaee099218cb1c8c65e99404769a7e5a2f1775afa0378c643144cd2b65ae9f4"
+    "storageHash": "ba8fc34606b086782b36941ecf938aa2e64da44e2bd047f9791671a68b83fb8f"
   },
   "execution": {
     "executionHash": "4c1ccebafb49255896e7c2c76dc8c2c24733786823e19d50bba69576be735147",

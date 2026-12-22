@@ -1,8 +1,9 @@
-
 "use client";
 
+import Link from "next/link";
 import { useState } from "react";
 import { signIn } from "next-auth/react";
+import Logo from "@/components/logo";
 
 export default function LoginPage() {
   const [email, setEmail] = useState("");
@@ -36,81 +37,88 @@ export default function LoginPage() {
   }
 
   return (
-    <main className="min-h-screen bg-[#080D1A] text-white flex items-center justify-center px-6">
-      <div className="w-full max-w-md bg-[#101827] border border-white/10 rounded-2xl p-8">
-        <a href="/" className="text-cyan-400 font-bold text-2xl">
-          CyberArena
-        </a>
+    <main className="flex min-h-screen items-center justify-center bg-[#080D1A] px-6 py-10 text-white">
+      <div className="w-full max-w-md">
+        <Link href="/" className="mx-auto mb-6 block w-fit">
+          <Logo variant="full" size={170} priority />
+        </Link>
 
-        <h1 className="text-3xl font-bold mt-8">
-          Welcome Back
-        </h1>
+        <div className="rounded-2xl border border-cyan-500/20 bg-[#101827] p-8 shadow-[0_0_60px_-15px_rgba(34,211,238,0.35)]">
+          <p className="font-mono text-sm text-cyan-400">$ sign_in</p>
 
-        <p className="text-gray-400 mt-2">
-          Sign in to continue your cybersecurity journey.
-        </p>
+          <h1 className="mt-2 text-3xl font-extrabold">Welcome Back</h1>
 
-        <form onSubmit={handleSubmit} className="mt-8 space-y-5">
-          <div>
-            <label className="block text-sm mb-2">
-              Email Address
-            </label>
+          <p className="mt-2 text-gray-400">
+            Sign in to continue your cybersecurity journey.
+          </p>
 
-            <input
-              type="email"
-              value={email}
-              onChange={(e) => setEmail(e.target.value)}
-              placeholder="student@example.com"
-              autoComplete="email"
-              required
-              className="w-full bg-[#080D1A] border border-white/10 rounded-lg px-4 py-3 outline-none focus:border-cyan-400"
-            />
-          </div>
+          <form onSubmit={handleSubmit} className="mt-8 space-y-5">
+            <div>
+              <label htmlFor="email" className="mb-2 block text-sm text-gray-300">
+                Email Address
+              </label>
 
-          <div>
-            <label className="block text-sm mb-2">
-              Password
-            </label>
+              <input
+                id="email"
+                type="email"
+                value={email}
+                onChange={(e) => setEmail(e.target.value)}
+                placeholder="student@example.com"
+                autoComplete="email"
+                required
+                className="w-full rounded-lg border border-white/10 bg-[#080D1A] px-4 py-3 text-white outline-none placeholder:text-gray-600 focus:border-cyan-400"
+              />
+            </div>
 
-            <input
-              type="password"
-              value={password}
-              onChange={(e) => setPassword(e.target.value)}
-              placeholder="Enter your password"
-              autoComplete="current-password"
-              required
-              className="w-full bg-[#080D1A] border border-white/10 rounded-lg px-4 py-3 outline-none focus:border-cyan-400"
-            />
-          </div>
+            <div>
+              <label htmlFor="password" className="mb-2 block text-sm text-gray-300">
+                Password
+              </label>
 
-          {message && (
-            <p role="alert" className="text-sm text-red-400">
-              {message}
-            </p>
-          )}
+              <input
+                id="password"
+                type="password"
+                value={password}
+                onChange={(e) => setPassword(e.target.value)}
+                placeholder="Enter your password"
+                autoComplete="current-password"
+                required
+                className="w-full rounded-lg border border-white/10 bg-[#080D1A] px-4 py-3 text-white outline-none placeholder:text-gray-600 focus:border-cyan-400"
+              />
+            </div>
 
-          <button
-            type="submit"
-            disabled={loading}
-            className="w-full bg-cyan-500 hover:bg-cyan-400 disabled:opacity-50 text-black font-bold py-3 rounded-lg transition"
-          >
-            {loading ? "Signing In..." : "Sign In"}
-          </button>
-        </form>
+            {message && (
+              <p
+                role="alert"
+                className="rounded-lg border border-red-500/30 bg-red-500/10 px-4 py-3 text-sm text-red-300"
+              >
+                {message}
+              </p>
+            )}
 
-        <p className="text-center text-gray-400 mt-7 text-sm">
-          Don't have an account?{" "}
-          <a href="/register" className="text-cyan-400 hover:underline">
-            Create Account
-          </a>
-        </p>
+            <button
+              type="submit"
+              disabled={loading}
+              className="w-full rounded-lg bg-cyan-500 py-3 font-bold text-black transition hover:bg-cyan-400 disabled:cursor-not-allowed disabled:opacity-50"
+            >
+              {loading ? "Signing In..." : "Sign In"}
+            </button>
+          </form>
 
-        <a
+          <p className="mt-7 text-center text-sm text-gray-400">
+            Don&apos;t have an account?{" "}
+            <Link href="/register" className="text-cyan-400 hover:underline">
+              Create Account
+            </Link>
+          </p>
+        </div>
+
+        <Link
           href="/"
-          className="block text-center text-gray-500 text-sm mt-6 hover:text-cyan-400"
+          className="mt-6 block text-center text-sm text-gray-500 transition hover:text-cyan-400"
         >
           ← Back to Home
-        </a>
+        </Link>
       </div>
     </main>
   );
