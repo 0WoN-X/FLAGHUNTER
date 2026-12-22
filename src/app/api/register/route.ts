@@ -5,30 +5,46 @@ import { db } from "@/prisma/db";
 
 export async function POST(request: Request) {
   try {
-    const body = await request.json();
+    const body: unknown = await request.json();
+
+    if (typeof body !== "object" || body === null) {
+      return NextResponse.json(
+        { message: "Invalid request data." },
+        { status: 400 }
+      );
+    }
+
+    const data = body as Record<string, unknown>;
 
     const name =
-      typeof body.name === "string" ? body.name.trim() : "";
+      typeof data.name === "string" ? data.name.trim() : "";
 
     const email =
-      typeof body.email === "string"
-        ? body.email.trim().toLowerCase()
+      typeof data.email === "string"
+        ? data.email.trim().toLowerCase()
         : "";
 
     const password =
-      typeof body.password === "string" ? body.password : "";
+      typeof data.password === "string" ? data.password : "";
 
     if (!name || !email || !password) {
       return NextResponse.json(
         { message: "All fields are required." },
-        { status: 400 },
+        { status: 400 }
+      );
+    }
+
+    if (name.length > 80 || email.length > 254) {
+      return NextResponse.json(
+        { message: "Some fields are too long." },
+        { status: 400 }
       );
     }
 
     if (password.length < 8) {
       return NextResponse.json(
         { message: "Password must be at least 8 characters." },
-        { status: 400 },
+        { status: 400 }
       );
     }
 
@@ -39,7 +55,7 @@ export async function POST(request: Request) {
     if (existingUser) {
       return NextResponse.json(
         { message: "This email is already registered." },
-        { status: 409 },
+        { status: 409 }
       );
     }
 
@@ -49,16 +65,19 @@ export async function POST(request: Request) {
       name,
       email,
       passwordHash,
+      role: "STUDENT",
     });
 
     return NextResponse.json(
       { message: "Account created successfully." },
-      { status: 201 },
+      { status: 201 }
     );
-  } catch {
+  } catch (error) {
+    console.error("Registration error:", error);
+
     return NextResponse.json(
       { message: "Something went wrong. Please try again." },
-      { status: 500 },
+      { status: 500 }
     );
   }
 }
